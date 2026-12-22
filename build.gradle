@@ -107,42 +107,69 @@ dependencies {
     shadow("com.squareup.okhttp3:okhttp:4.12.0")
 }
 
+// Bundled-library content that must never reach the game.
+// The Java module system forbids two modules exporting the same package, so anything
+// already provided by Minecraft / NeoForge has to be left out. librespot-player is a fat JAR
+// embedding many of these, so excluding Maven modules is not enough: filter by path.
+def runtimeProvidedPaths = [
+        'org/apache/logging/**',           // log4j
+        'org/slf4j/**',                    // SLF4J
+        'org/apache/commons/**',           // commons-io, commons-codec, ...
+        'org/apache/http/**',              // httpclient / httpcore
+        'com/google/gson/**',
+        'com/google/common/**',            // Guava
+        'com/google/thirdparty/**',        // Guava
+        'com/electronwill/nightconfig/**',
+        'com/jcraft/**',                   // jorbis
+        'io/netty/**',
+        'javax/annotation/**',
+        'module-info.class',
+        'META-INF/versions/**',
+        'META-INF/org/apache/logging/log4j/**',
+        'META-INF/maven/**',
+        'META-INF/services/org.apache.logging.**',
+        'META-INF/services/org.slf4j.**',
+        'META-INF/services/javax.annotation.processing.Processor', // log4j's annotation processor
+        'Log4j-*.properties',
+        'Log4j-*.xsd',
+        'Log4j-*.dtd',
+        'log4j2*.xml',
+]
+
 shadowJar {
     configurations = [project.configurations.shadow]
     archiveClassifier = ''
 
-    relocate 'com.sedmelluq', 'fr.gueffier.craftfm.shadow.lavaplayer'
-    relocate 'dev.arbjerg.lava', 'fr.gueffier.craftfm.shadow.lavaplayer2'
+    // Do NOT relocate com.sedmelluq: LavaPlayer's native decoders (MP3, AAC, Opus...) are bound
+    // through JNI to the original class names, relocating them breaks playback.
     relocate 'xyz.gianlu.librespot', 'fr.gueffier.craftfm.shadow.librespot'
     relocate 'okhttp3', 'fr.gueffier.craftfm.shadow.okhttp3'
 
-    // Exclude packages already provided by the NeoForge / Minecraft runtime.
-    // The Java module system forbids two modules exporting the same package,
-    // so anything present in the game's classpath must not be bundled here.
-    exclude 'org/apache/logging/**'          // log4j + log4j-slf4j bridge — provided by Minecraft
-    exclude 'org/slf4j/**'                   // SLF4J  — provided by Minecraft
-    exclude 'Log4j-*.properties'
-    exclude 'Log4j-*.xsd'
-    exclude 'Log4j-*.dtd'
-    exclude 'org/apache/commons/**'          // commons — provided by Minecraft
-    exclude 'com/google/gson/**'             // Gson    — provided by Minecraft
-    exclude 'com/google/guava/**'            // Guava   — provided by Minecraft
-    exclude 'io/netty/**'                    // Netty   — provided by Minecraft
-    exclude 'javax/annotation/**'
-    exclude 'META-INF/versions/**'           // multi-release JAR entries that can confuse FML
-    exclude 'META-INF/maven/org.apache.logging.log4j/**'
-    exclude 'META-INF/maven/org.slf4j/**'
-    exclude 'META-INF/maven/com.google/**'
-    exclude 'META-INF/maven/io.netty/**'
-    // Service-loader entries and config files for excluded runtime-provided libs
-    exclude 'META-INF/services/org.apache.logging.log4j.**'
-    exclude 'META-INF/services/org.slf4j.**'
-    exclude 'META-INF/org/apache/logging/log4j/**'
-    exclude 'log4j2.xml'
-    exclude 'log4j2*.xml'
+    exclude runtimeProvidedPaths
 
     mergeServiceFiles()
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// Dev runs load the mod from its compiled classes, so the bundled libraries have to be supplied
+// separately. They are merged into ONE jar (hence one automatic module) because several of them
+// share packages, which the module system would otherwise reject.
+def devLibsJar = tasks.register('devLibsJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {
+    configurations = [project.configurations.shadow]
+    archiveBaseName = "${mod_id}-devlibs"
+    destinationDirectory = layout.buildDirectory.dir('devLibs')
+    exclude runtimeProvidedPaths
+    mergeServiceFiles()
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+dependencies {
+    additionalRuntimeClasspath files(devLibsJar)
+}
+
+// The classpath file only records the jar's path: make sure the jar itself gets built.
+tasks.matching { it.name ==~ /write.*LegacyClasspath/ }.configureEach {
+    dependsOn devLibsJar
 }
 
 // Regular jar gets 'dev' classifier; shadow jar (no classifier) is the distributable
