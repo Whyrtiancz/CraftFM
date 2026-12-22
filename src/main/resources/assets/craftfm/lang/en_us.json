@@ -1,0 +1,13 @@
+{
+  "itemGroup.craftfm": "Example Mod Tab",
+  "block.craftfm.example_block": "Example Block",
+  "item.craftfm.example_item": "Example Item",
+
+  "craftfm.configuration.title": "CraftFM Configs",
+  "craftfm.configuration.section.craftfm.common.toml": "CraftFM Configs",
+  "craftfm.configuration.section.craftfm.common.toml.title": "CraftFM Configs",
+  "craftfm.configuration.items": "Item List",
+  "craftfm.configuration.logDirtBlock": "Log Dirt Block",
+  "craftfm.configuration.magicNumberIntroduction": "Magic Number Text",
+  "craftfm.configuration.magicNumber": "Magic Number"
+}
