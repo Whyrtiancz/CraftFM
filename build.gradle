@@ -110,10 +110,37 @@ dependencies {
 shadowJar {
     configurations = [project.configurations.shadow]
     archiveClassifier = ''
+
     relocate 'com.sedmelluq', 'fr.gueffier.craftfm.shadow.lavaplayer'
     relocate 'dev.arbjerg.lava', 'fr.gueffier.craftfm.shadow.lavaplayer2'
     relocate 'xyz.gianlu.librespot', 'fr.gueffier.craftfm.shadow.librespot'
     relocate 'okhttp3', 'fr.gueffier.craftfm.shadow.okhttp3'
+
+    // Exclude packages already provided by the NeoForge / Minecraft runtime.
+    // The Java module system forbids two modules exporting the same package,
+    // so anything present in the game's classpath must not be bundled here.
+    exclude 'org/apache/logging/**'          // log4j + log4j-slf4j bridge — provided by Minecraft
+    exclude 'org/slf4j/**'                   // SLF4J  — provided by Minecraft
+    exclude 'Log4j-*.properties'
+    exclude 'Log4j-*.xsd'
+    exclude 'Log4j-*.dtd'
+    exclude 'org/apache/commons/**'          // commons — provided by Minecraft
+    exclude 'com/google/gson/**'             // Gson    — provided by Minecraft
+    exclude 'com/google/guava/**'            // Guava   — provided by Minecraft
+    exclude 'io/netty/**'                    // Netty   — provided by Minecraft
+    exclude 'javax/annotation/**'
+    exclude 'META-INF/versions/**'           // multi-release JAR entries that can confuse FML
+    exclude 'META-INF/maven/org.apache.logging.log4j/**'
+    exclude 'META-INF/maven/org.slf4j/**'
+    exclude 'META-INF/maven/com.google/**'
+    exclude 'META-INF/maven/io.netty/**'
+    // Service-loader entries and config files for excluded runtime-provided libs
+    exclude 'META-INF/services/org.apache.logging.log4j.**'
+    exclude 'META-INF/services/org.slf4j.**'
+    exclude 'META-INF/org/apache/logging/log4j/**'
+    exclude 'log4j2.xml'
+    exclude 'log4j2*.xml'
+
     mergeServiceFiles()
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
