@@ -35,7 +35,7 @@ public class RadioBrowserScreen extends Screen {
         stationList = new StationList();
         addRenderableWidget(stationList);
 
-        addRenderableWidget(Button.builder(Component.literal("← Back"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.translatable("craftfm.gui.back"), b -> minecraft.setScreen(parent))
                 .bounds(8, height - 24, 80, 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("craftfm.radio.add_station"), b -> toggleAddForm())
@@ -55,11 +55,14 @@ public class RadioBrowserScreen extends Screen {
                 Component.translatable("craftfm.radio.station_name"));
         urlField = new EditBox(font, width / 2 - 100, height / 2, 200, 18,
                 Component.translatable("craftfm.radio.stream_url"));
+        nameField.setHint(Component.translatable("craftfm.radio.station_name"));
+        urlField.setHint(Component.translatable("craftfm.radio.stream_url"));
+        urlField.setMaxLength(512);
         addRenderableWidget(nameField);
         addRenderableWidget(urlField);
 
-        addRenderableWidget(Button.builder(Component.literal("Add"), b -> addStation())
-                .bounds(width / 2 - 20, height / 2 + 30, 40, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("craftfm.gui.add"), b -> addStation())
+                .bounds(width / 2 - 35, height / 2 + 30, 70, 20).build());
     }
 
     private void addStation() {
@@ -75,7 +78,6 @@ public class RadioBrowserScreen extends Screen {
     }
 
     private void playStation(RadioStation station) {
-        if (!AudioEngine.isInitialised()) return;
         TrackInfo info = new TrackInfo(station.name(), "Radio", "", -1L,
                 AudioSourceType.RADIO_STREAM, station.streamUrl());
         AudioEngine.getInstance().play(station.streamUrl(), info);
@@ -83,9 +85,9 @@ public class RadioBrowserScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+        // Draws the blurred background: anything drawn before it would be hidden.
         super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
     }
 
     @Override

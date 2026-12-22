@@ -38,5 +38,17 @@
   "craftfm.configuration.craftfm.client.toml.hudPosition": "HUD Position",
   "craftfm.configuration.craftfm.client.toml.hudEnabled": "Show HUD",
   "craftfm.configuration.craftfm.client.toml.spotifyEnabled": "Enable Spotify",
-  "craftfm.configuration.craftfm.client.toml.spotifyClientId": "Spotify Client ID"
+  "craftfm.configuration.craftfm.client.toml.spotifyClientId": "Spotify Client ID",
+
+  "craftfm.gui.back": "← Back",
+  "craftfm.gui.save": "Save",
+  "craftfm.gui.add": "Add",
+  "craftfm.gui.search": "Search...",
+  "craftfm.gui.hud_position": "HUD: %s",
+  "craftfm.hud.position.bottom_left": "Bottom left",
+  "craftfm.hud.position.bottom_right": "Bottom right",
+  "craftfm.hud.position.top_left": "Top left",
+  "craftfm.hud.position.top_right": "Top right",
+  "craftfm.spotify.my_playlists": "My Playlists",
+  "craftfm.spotify.disconnect": "Disconnect"
 }

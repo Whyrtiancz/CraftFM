@@ -12,6 +12,8 @@ import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Loads radio stations from the bundled resource file and from a user-editable
@@ -117,12 +119,8 @@ public class RadioStationRegistry {
     }
 
     private static String extractField(String json, String key) {
-        String search = "\"" + key + "\":\"";
-        int start = json.indexOf(search);
-        if (start < 0) return "";
-        start += search.length();
-        int end = json.indexOf("\"", start);
-        return end > start ? json.substring(start, end) : "";
+        Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*\"([^\"]*)\"").matcher(json);
+        return m.find() ? m.group(1) : "";
     }
 
     private static String escape(String s) {

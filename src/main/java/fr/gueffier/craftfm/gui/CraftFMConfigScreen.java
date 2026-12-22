@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
+import java.util.Locale;
 
 /**
  * Settings screen: music folder, volume, HUD position, Spotify toggle.
@@ -42,17 +43,22 @@ public class CraftFMConfigScreen extends Screen {
 
         // HUD position cycle button
         addRenderableWidget(Button.builder(
-                Component.literal("HUD: " + CraftFMConfig.HUD_POSITION.get()),
+                hudPositionLabel(CraftFMConfig.HUD_POSITION.get()),
                 b -> cycleHudPosition(b))
-                .bounds(cx - 60, 140, 120, 20).build());
+                .bounds(cx - 100, 140, 200, 20).build());
 
         // Save
-        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save())
+        addRenderableWidget(Button.builder(Component.translatable("craftfm.gui.save"), b -> save())
                 .bounds(cx - 50, height - 50, 100, 20).build());
 
         // Back
-        addRenderableWidget(Button.builder(Component.literal("← Back"), b -> onClose())
+        addRenderableWidget(Button.builder(Component.translatable("craftfm.gui.back"), b -> onClose())
                 .bounds(8, height - 24, 80, 20).build());
+    }
+
+    private static Component hudPositionLabel(String position) {
+        return Component.translatable("craftfm.gui.hud_position",
+                Component.translatable("craftfm.hud.position." + position.toLowerCase(Locale.ROOT)));
     }
 
     private void cycleHudPosition(Button btn) {
@@ -64,12 +70,13 @@ public class CraftFMConfigScreen extends Screen {
             default -> "BOTTOM_LEFT";
         };
         CraftFMConfig.HUD_POSITION.set(next);
-        btn.setMessage(Component.literal("HUD: " + next));
+        btn.setMessage(hudPositionLabel(next));
     }
 
     private void save() {
         CraftFMConfig.LOCAL_MUSIC_FOLDER.set(folderBox.getValue());
         CraftFMConfig.SPOTIFY_CLIENT_ID.set(clientIdBox.getValue());
+        CraftFMConfig.save();
         onClose();
     }
 
@@ -80,7 +87,8 @@ public class CraftFMConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        // Draws the blurred background: anything drawn before it would be hidden.
+        super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
         graphics.drawString(font,
                 Component.translatable("craftfm.configuration.craftfm.client.toml.localMusicFolder"),
@@ -88,7 +96,6 @@ public class CraftFMConfigScreen extends Screen {
         graphics.drawString(font,
                 Component.translatable("craftfm.configuration.craftfm.client.toml.spotifyClientId"),
                 width / 2 - 100, 88, 0xAAAAAA);
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override

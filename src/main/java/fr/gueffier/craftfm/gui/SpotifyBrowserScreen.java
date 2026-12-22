@@ -25,12 +25,12 @@ public class SpotifyBrowserScreen extends Screen {
 
     @Override
     protected void init() {
-        addRenderableWidget(Button.builder(Component.literal("← Back"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.translatable("craftfm.gui.back"), b -> minecraft.setScreen(parent))
                 .bounds(8, height - 24, 80, 20).build());
 
         if (!SpotifyAuthManager.getInstance().isAuthenticated()) {
             addRenderableWidget(Button.builder(Component.translatable("craftfm.spotify.connect"), b -> startAuth())
-                    .bounds(width / 2 - 60, height / 2 - 10, 120, 20).build());
+                    .bounds(width / 2 - 80, height / 2 - 10, 160, 20).build());
         } else {
             buildAuthenticatedUI();
         }
@@ -58,9 +58,9 @@ public class SpotifyBrowserScreen extends Screen {
         });
         addRenderableWidget(trackList);
 
-        addRenderableWidget(Button.builder(Component.literal("My Playlists"), b -> loadPlaylists())
+        addRenderableWidget(Button.builder(Component.translatable("craftfm.spotify.my_playlists"), b -> loadPlaylists())
                 .bounds(8, 24, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Disconnect"), b -> {
+        addRenderableWidget(Button.builder(Component.translatable("craftfm.spotify.disconnect"), b -> {
             SpotifyAuthManager.getInstance().logout();
             clearWidgets();
             init();
@@ -80,7 +80,8 @@ public class SpotifyBrowserScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        // Draws the blurred background: anything drawn before it would be hidden.
+        super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         if (connecting) {
             graphics.drawCenteredString(font,
@@ -92,7 +93,6 @@ public class SpotifyBrowserScreen extends Screen {
                     Component.translatable("craftfm.spotify.disclaimer"),
                     width / 2, height / 2 + 20, 0xAAAAAA);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override

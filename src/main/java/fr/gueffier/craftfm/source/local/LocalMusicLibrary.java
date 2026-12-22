@@ -71,7 +71,7 @@ public class LocalMusicLibrary {
         // Strip extension for display title
         int dot = fileName.lastIndexOf('.');
         String title = dot > 0 ? fileName.substring(0, dot) : fileName;
-        return new TrackInfo(title, "", "", -1L, AudioSourceType.LOCAL_FILE, path.toUri().toString());
+        return new TrackInfo(title, "", "", -1L, AudioSourceType.LOCAL_FILE, path.toAbsolutePath().toString());
     }
 
     private void startWatching(Path root) {

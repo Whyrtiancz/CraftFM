@@ -72,4 +72,9 @@ public class CraftFMConfig {
 
         SPEC = BUILDER.build();
     }
+
+    /** Writes values changed with {@code set()} to disk. */
+    public static void save() {
+        SPEC.save();
+    }
 }

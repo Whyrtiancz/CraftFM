@@ -1,1 +1,4 @@
-{ "slots": ["music_player"] }
+{
+  "entities": ["player"],
+  "slots": ["music_player"]
+}

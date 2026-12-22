@@ -1,5 +1,6 @@
 package fr.gueffier.craftfm.audio;
 
+import com.sedmelluq.discord.lavaplayer.format.StandardAudioDataFormats;
 import com.sedmelluq.discord.lavaplayer.player.AudioLoadResultHandler;
 import com.sedmelluq.discord.lavaplayer.player.AudioPlayer;
 import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager;
@@ -21,7 +22,7 @@ import java.util.function.Consumer;
 /**
  * Client-side singleton that owns the LavaPlayer pipeline and OpenAL output.
  * <p>
- * Initialised in {@code FMLClientSetupEvent}, destroyed in {@code ClientStoppingEvent}.
+ * Created lazily on first playback, once Minecraft has set up its OpenAL context.
  * OpenAL calls must come via {@link OpenALBufferPool#tick()} on the render thread.
  */
 @OnlyIn(Dist.CLIENT)
@@ -44,6 +45,8 @@ public class AudioEngine {
 
     private AudioEngine() {
         playerManager = new DefaultAudioPlayerManager();
+        // LavaPlayer outputs Opus by default; OpenAL needs raw little-endian 16-bit PCM.
+        playerManager.getConfiguration().setOutputFormat(StandardAudioDataFormats.DISCORD_PCM_S16_LE);
         AudioSourceManagers.registerLocalSource(playerManager);
         AudioSourceManagers.registerRemoteSources(playerManager);
 
@@ -64,6 +67,7 @@ public class AudioEngine {
         bufferPool.init(audioPlayer);
     }
 
+    /** Creates the engine on first call, which must therefore happen on the render thread. */
     public static AudioEngine getInstance() {
         if (INSTANCE == null) {
             INSTANCE = new AudioEngine();

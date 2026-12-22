@@ -38,7 +38,8 @@ public class LocalMusicBrowserScreen extends Screen {
         trackList.setOnDoubleClick(this::playTrack);
         addRenderableWidget(trackList);
 
-        searchBox = new EditBox(font, 8, 24, width - 16, 18, Component.literal("Search..."));
+        searchBox = new EditBox(font, 8, 24, width - 16, 18, Component.translatable("craftfm.gui.search"));
+        searchBox.setHint(Component.translatable("craftfm.gui.search"));
         searchBox.setResponder(query -> {
             if (query.isBlank()) {
                 trackList.setTracks(lib.getTracks());
@@ -49,20 +50,19 @@ public class LocalMusicBrowserScreen extends Screen {
         addRenderableWidget(searchBox);
 
         addRenderableWidget(net.minecraft.client.gui.components.Button
-                .builder(Component.literal("← Back"), b -> minecraft.setScreen(parent))
+                .builder(Component.translatable("craftfm.gui.back"), b -> minecraft.setScreen(parent))
                 .bounds(8, height - 24, 80, 20).build());
     }
 
     private void playTrack(TrackInfo track) {
-        if (!AudioEngine.isInitialised()) return;
         AudioEngine.getInstance().play(track.uri(), track);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+        // Draws the blurred background: anything drawn before it would be hidden.
         super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
     }
 
     @Override

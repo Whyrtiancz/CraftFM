@@ -10,6 +10,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -46,7 +47,7 @@ public class MusicHudOverlay implements LayeredDraw.Layer {
 
         TrackInfo track = engine.getCurrentTrack();
         String label = track != null ? track.toShortString()
-                : (state == PlaybackState.BUFFERING ? "Buffering..." : "");
+                : (state == PlaybackState.BUFFERING ? Component.translatable("craftfm.hud.buffering").getString() : "");
 
         int screenW = mc.getWindow().getGuiScaledWidth();
         int screenH = mc.getWindow().getGuiScaledHeight();

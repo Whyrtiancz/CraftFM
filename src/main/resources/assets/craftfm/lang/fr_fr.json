@@ -1,0 +1,54 @@
+{
+  "item.craftfm.walkman": "Walkman",
+  "itemGroup.craftfm": "CraftFM",
+  "curios.identifier.music_player": "Lecteur de musique",
+
+  "key.craftfm.open_player": "Ouvrir le lecteur de musique",
+  "key.craftfm.play_pause": "Lecture/Pause",
+  "key.craftfm.next_track": "Piste suivante",
+  "key.craftfm.prev_track": "Piste précédente",
+  "key.craftfm.volume_up": "Augmenter le volume",
+  "key.craftfm.volume_down": "Baisser le volume",
+  "key.categories.craftfm": "CraftFM",
+
+  "screen.craftfm.player": "Lecteur de musique",
+  "screen.craftfm.local": "Fichiers locaux",
+  "screen.craftfm.spotify": "Spotify",
+  "screen.craftfm.radio": "Radio",
+  "screen.craftfm.config": "Réglages de CraftFM",
+
+  "craftfm.hud.now_playing": "En cours de lecture",
+  "craftfm.hud.buffering": "Chargement...",
+
+  "craftfm.spotify.connect": "Se connecter à Spotify",
+  "craftfm.spotify.connecting": "Connexion...",
+  "craftfm.spotify.connected": "Connecté",
+  "craftfm.spotify.disclaimer": "Nécessite Spotify Premium. CraftFM n'est pas affilié à Spotify.",
+
+  "craftfm.radio.add_station": "Ajouter une radio",
+  "craftfm.radio.stream_url": "URL du flux",
+  "craftfm.radio.station_name": "Nom de la radio",
+
+  "craftfm.walkman.tooltip.equip": "À équiper dans l'emplacement Curios pour écouter de la musique",
+  "craftfm.walkman.tooltip.playing": "En lecture : %s",
+  "craftfm.walkman.tooltip.paused": "En pause : %s",
+
+  "craftfm.configuration.craftfm.client.toml.localMusicFolder": "Dossier de musique",
+  "craftfm.configuration.craftfm.client.toml.defaultVolume": "Volume par défaut",
+  "craftfm.configuration.craftfm.client.toml.hudPosition": "Position du HUD",
+  "craftfm.configuration.craftfm.client.toml.hudEnabled": "Afficher le HUD",
+  "craftfm.configuration.craftfm.client.toml.spotifyEnabled": "Activer Spotify",
+  "craftfm.configuration.craftfm.client.toml.spotifyClientId": "Client ID Spotify",
+
+  "craftfm.gui.back": "← Retour",
+  "craftfm.gui.save": "Enregistrer",
+  "craftfm.gui.add": "Ajouter",
+  "craftfm.gui.search": "Rechercher...",
+  "craftfm.gui.hud_position": "HUD : %s",
+  "craftfm.hud.position.bottom_left": "En bas à gauche",
+  "craftfm.hud.position.bottom_right": "En bas à droite",
+  "craftfm.hud.position.top_left": "En haut à gauche",
+  "craftfm.hud.position.top_right": "En haut à droite",
+  "craftfm.spotify.my_playlists": "Mes playlists",
+  "craftfm.spotify.disconnect": "Se déconnecter"
+}
