@@ -1,0 +1,100 @@
+package fr.gueffier.craftfm.gui;
+
+import fr.gueffier.craftfm.audio.AudioEngine;
+import fr.gueffier.craftfm.audio.TrackInfo;
+import fr.gueffier.craftfm.gui.widget.TrackListWidget;
+import fr.gueffier.craftfm.source.spotify.SpotifyAuthManager;
+import fr.gueffier.craftfm.source.spotify.SpotifyLibrary;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+import javax.annotation.Nullable;
+
+public class SpotifyBrowserScreen extends Screen {
+
+    private final Screen parent;
+    private TrackListWidget trackList;
+    private boolean connecting = false;
+
+    public SpotifyBrowserScreen(@Nullable Screen parent) {
+        super(Component.translatable("screen.craftfm.spotify"));
+        this.parent = parent;
+    }
+
+    @Override
+    protected void init() {
+        addRenderableWidget(Button.builder(Component.literal("← Back"), b -> minecraft.setScreen(parent))
+                .bounds(8, height - 24, 80, 20).build());
+
+        if (!SpotifyAuthManager.getInstance().isAuthenticated()) {
+            addRenderableWidget(Button.builder(Component.translatable("craftfm.spotify.connect"), b -> startAuth())
+                    .bounds(width / 2 - 60, height / 2 - 10, 120, 20).build());
+        } else {
+            buildAuthenticatedUI();
+        }
+    }
+
+    private void startAuth() {
+        connecting = true;
+        SpotifyAuthManager.getInstance().startAuthFlow().thenAccept(success -> {
+            connecting = false;
+            minecraft.execute(() -> {
+                clearWidgets();
+                init();
+            });
+        });
+    }
+
+    private void buildAuthenticatedUI() {
+        int listTop = 50;
+        int listHeight = height - listTop - 50;
+        trackList = new TrackListWidget(minecraft, width, listHeight, listTop, 22);
+        trackList.setOnDoubleClick(track -> {
+            if (AudioEngine.isInitialised()) {
+                AudioEngine.getInstance().play(track.uri(), track);
+            }
+        });
+        addRenderableWidget(trackList);
+
+        addRenderableWidget(Button.builder(Component.literal("My Playlists"), b -> loadPlaylists())
+                .bounds(8, 24, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Disconnect"), b -> {
+            SpotifyAuthManager.getInstance().logout();
+            clearWidgets();
+            init();
+        }).bounds(width - 108, 24, 100, 20).build());
+
+        loadPlaylists();
+    }
+
+    private void loadPlaylists() {
+        Thread.ofVirtual().name("craftfm-spotify-library").start(() -> {
+            var playlists = SpotifyLibrary.getInstance().getUserPlaylists();
+            minecraft.execute(() -> {
+                if (trackList != null) trackList.setTracks(playlists);
+            });
+        });
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+        if (connecting) {
+            graphics.drawCenteredString(font,
+                    Component.translatable("craftfm.spotify.connecting"),
+                    width / 2, height / 2 - 20, 0xFFFF55);
+        }
+        if (!SpotifyAuthManager.getInstance().isAuthenticated() && !connecting) {
+            graphics.drawCenteredString(font,
+                    Component.translatable("craftfm.spotify.disclaimer"),
+                    width / 2, height / 2 + 20, 0xAAAAAA);
+        }
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public boolean isPauseScreen() { return false; }
+}

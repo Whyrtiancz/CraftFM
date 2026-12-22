@@ -1,31 +1,109 @@
 package fr.gueffier.craftfm;
 
-import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.platform.InputConstants;
+import fr.gueffier.craftfm.audio.AudioEngine;
+import fr.gueffier.craftfm.gui.CraftFMConfigScreen;
+import fr.gueffier.craftfm.gui.CraftFMPlayerScreen;
+import fr.gueffier.craftfm.gui.hud.MusicHudOverlay;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import org.lwjgl.glfw.GLFW;
 
-// This class will not load on dedicated servers. Accessing client side code from here is safe.
 @Mod(value = CraftFM.MODID, dist = Dist.CLIENT)
-// You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
-@EventBusSubscriber(modid = CraftFM.MODID, value = Dist.CLIENT)
 public class CraftFMClient {
-    public CraftFMClient(ModContainer container) {
-        // Allows NeoForge to create a config screen for this mod's configs.
-        // The config screen is accessed by going to the Mods screen > clicking on your mod > clicking on config.
-        // Do not forget to add translations for your config options to the en_us.json file.
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+
+    // Key mappings — use InputConstants.Key for the conflict-context-aware constructor
+    public static final KeyMapping KEY_OPEN_PLAYER = new KeyMapping(
+            "key.craftfm.open_player", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_M), "key.categories.craftfm");
+    public static final KeyMapping KEY_PLAY_PAUSE = new KeyMapping(
+            "key.craftfm.play_pause", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_PERIOD), "key.categories.craftfm");
+    public static final KeyMapping KEY_NEXT = new KeyMapping(
+            "key.craftfm.next_track", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_RIGHT_BRACKET), "key.categories.craftfm");
+    public static final KeyMapping KEY_PREV = new KeyMapping(
+            "key.craftfm.prev_track", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_BRACKET), "key.categories.craftfm");
+    public static final KeyMapping KEY_VOL_UP = new KeyMapping(
+            "key.craftfm.volume_up", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_KP_ADD), "key.categories.craftfm");
+    public static final KeyMapping KEY_VOL_DOWN = new KeyMapping(
+            "key.craftfm.volume_down", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_KP_SUBTRACT), "key.categories.craftfm");
+
+    public CraftFMClient(ModContainer container, IEventBus modEventBus) {
+        // Config screen: Mods → CraftFM → Config
+        container.registerExtensionPoint(IConfigScreenFactory.class,
+                (mc, parent) -> new CraftFMConfigScreen(parent));
+
+        modEventBus.addListener(this::onClientSetup);
+        modEventBus.addListener(this::onRegisterKeyMappings);
+        modEventBus.addListener(this::onRegisterGuiLayers);
     }
 
-    @SubscribeEvent
-    static void onClientSetup(FMLClientSetupEvent event) {
-        // Some client setup code
-        CraftFM.LOGGER.info("HELLO FROM CLIENT SETUP");
-        CraftFM.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
+    private void onClientSetup(FMLClientSetupEvent event) {
+        CraftFM.LOGGER.info("[CraftFM] Client setup complete");
+    }
+
+    private void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        event.register(KEY_OPEN_PLAYER);
+        event.register(KEY_PLAY_PAUSE);
+        event.register(KEY_NEXT);
+        event.register(KEY_PREV);
+        event.register(KEY_VOL_UP);
+        event.register(KEY_VOL_DOWN);
+    }
+
+    private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(
+                ResourceLocation.fromNamespaceAndPath(CraftFM.MODID, "music_hud"),
+                new MusicHudOverlay());
+    }
+
+    // ── Game-bus events (client tick, keyboard shortcuts) ──────────────────
+
+    @EventBusSubscriber(modid = CraftFM.MODID, value = Dist.CLIENT)
+    public static class GameEvents {
+
+        @SubscribeEvent
+        public static void onClientTickPost(ClientTickEvent.Post event) {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.player == null || mc.screen != null) return;
+
+            if (KEY_OPEN_PLAYER.consumeClick()) {
+                mc.setScreen(new CraftFMPlayerScreen(null));
+            }
+
+            if (KEY_PLAY_PAUSE.consumeClick() && AudioEngine.isInitialised()) {
+                AudioEngine engine = AudioEngine.getInstance();
+                switch (engine.getState()) {
+                    case PLAYING -> engine.pause();
+                    case PAUSED  -> engine.resume();
+                    default -> {}
+                }
+            }
+
+            if (KEY_VOL_UP.consumeClick() && AudioEngine.isInitialised()) {
+                AudioEngine engine = AudioEngine.getInstance();
+                engine.setVolume(Math.min(1.0f, engine.getVolume() + 0.05f));
+            }
+            if (KEY_VOL_DOWN.consumeClick() && AudioEngine.isInitialised()) {
+                AudioEngine engine = AudioEngine.getInstance();
+                engine.setVolume(Math.max(0.0f, engine.getVolume() - 0.05f));
+            }
+        }
     }
 }

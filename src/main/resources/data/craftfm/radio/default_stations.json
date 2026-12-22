@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Radio Paradise",
+    "streamUrl": "http://stream.radioparadise.com/mp3-128",
+    "genre": "Rock",
+    "iconUrl": ""
+  },
+  {
+    "name": "SomaFM Groove Salad",
+    "streamUrl": "http://ice1.somafm.com/groovesalad-128-mp3",
+    "genre": "Ambient",
+    "iconUrl": ""
+  },
+  {
+    "name": "SomaFM Drone Zone",
+    "streamUrl": "http://ice1.somafm.com/dronezone-128-mp3",
+    "genre": "Ambient",
+    "iconUrl": ""
+  },
+  {
+    "name": "FIP",
+    "streamUrl": "http://icecast.radiofrance.fr/fip-midfi.mp3",
+    "genre": "Eclectic",
+    "iconUrl": ""
+  }
+]

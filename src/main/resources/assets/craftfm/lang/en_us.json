@@ -1,13 +1,42 @@
 {
-  "itemGroup.craftfm": "Example Mod Tab",
-  "block.craftfm.example_block": "Example Block",
-  "item.craftfm.example_item": "Example Item",
+  "item.craftfm.walkman": "Walkman",
+  "itemGroup.craftfm": "CraftFM",
+  "curios.identifier.music_player": "Music Player Slot",
 
-  "craftfm.configuration.title": "CraftFM Configs",
-  "craftfm.configuration.section.craftfm.common.toml": "CraftFM Configs",
-  "craftfm.configuration.section.craftfm.common.toml.title": "CraftFM Configs",
-  "craftfm.configuration.items": "Item List",
-  "craftfm.configuration.logDirtBlock": "Log Dirt Block",
-  "craftfm.configuration.magicNumberIntroduction": "Magic Number Text",
-  "craftfm.configuration.magicNumber": "Magic Number"
+  "key.craftfm.open_player": "Open Music Player",
+  "key.craftfm.play_pause": "Play/Pause",
+  "key.craftfm.next_track": "Next Track",
+  "key.craftfm.prev_track": "Previous Track",
+  "key.craftfm.volume_up": "Volume Up",
+  "key.craftfm.volume_down": "Volume Down",
+  "key.categories.craftfm": "CraftFM",
+
+  "screen.craftfm.player": "Music Player",
+  "screen.craftfm.local": "Local Files",
+  "screen.craftfm.spotify": "Spotify",
+  "screen.craftfm.radio": "Radio",
+  "screen.craftfm.config": "CraftFM Settings",
+
+  "craftfm.hud.now_playing": "Now Playing",
+  "craftfm.hud.buffering": "Buffering...",
+
+  "craftfm.spotify.connect": "Connect to Spotify",
+  "craftfm.spotify.connecting": "Connecting...",
+  "craftfm.spotify.connected": "Connected",
+  "craftfm.spotify.disclaimer": "Requires Spotify Premium. CraftFM is not affiliated with Spotify.",
+
+  "craftfm.radio.add_station": "Add Station",
+  "craftfm.radio.stream_url": "Stream URL",
+  "craftfm.radio.station_name": "Station Name",
+
+  "craftfm.walkman.tooltip.equip": "Equip in Curios slot to play music",
+  "craftfm.walkman.tooltip.playing": "Now playing: %s",
+  "craftfm.walkman.tooltip.paused": "Paused: %s",
+
+  "craftfm.configuration.craftfm.client.toml.localMusicFolder": "Music Folder",
+  "craftfm.configuration.craftfm.client.toml.defaultVolume": "Default Volume",
+  "craftfm.configuration.craftfm.client.toml.hudPosition": "HUD Position",
+  "craftfm.configuration.craftfm.client.toml.hudEnabled": "Show HUD",
+  "craftfm.configuration.craftfm.client.toml.spotifyEnabled": "Enable Spotify",
+  "craftfm.configuration.craftfm.client.toml.spotifyClientId": "Spotify Client ID"
 }

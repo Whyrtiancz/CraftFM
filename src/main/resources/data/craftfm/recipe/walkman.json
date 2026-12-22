@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "IDI",
+    "III"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "D": { "item": "minecraft:music_disc_13" }
+  },
+  "result": {
+    "id": "craftfm:walkman",
+    "count": 1
+  }
+}
