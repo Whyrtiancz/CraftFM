@@ -41,7 +41,7 @@
   "craftfm.radio.connecting": "Connexion à %s...",
   "craftfm.radio.playing": "En lecture : %s",
 
-  "craftfm.walkman.tooltip.equip": "À équiper dans l'emplacement Curios pour écouter de la musique",
+  "craftfm.walkman.tooltip.equip": "Clic droit pour l'équiper et écouter de la musique",
   "craftfm.walkman.tooltip.playing": "En lecture : %s",
   "craftfm.walkman.tooltip.paused": "En pause : %s",
 
