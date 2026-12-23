@@ -1,6 +1,9 @@
 package fr.gueffier.craftfm.source.radio;
 
 import fr.gueffier.craftfm.CraftFM;
+import fr.gueffier.craftfm.audio.AudioSourceType;
+import fr.gueffier.craftfm.audio.TrackInfo;
+import fr.gueffier.craftfm.audio.TrackLoop;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -29,6 +32,9 @@ public class RadioStationRegistry {
 
     private final CopyOnWriteArrayList<RadioStation> stations = new CopyOnWriteArrayList<>();
 
+    /** Order in which stations are tried when one is off air. */
+    private final TrackLoop loop = new TrackLoop();
+
     private RadioStationRegistry() {}
 
     public static RadioStationRegistry getInstance() {
@@ -42,6 +48,7 @@ public class RadioStationRegistry {
         all.addAll(loadUserFile());
         stations.clear();
         stations.addAll(all);
+        updateLoop();
         CraftFM.LOGGER.info("[CraftFM] Loaded {} radio stations", stations.size());
     }
 
@@ -68,9 +75,22 @@ public class RadioStationRegistry {
         }
     }
 
+    private void updateLoop() {
+        loop.setTracks(stations.stream().map(RadioStationRegistry::toTrack).toList());
+    }
+
+    public static TrackInfo toTrack(RadioStation station) {
+        return new TrackInfo(station.name(), "Radio", "", -1L, AudioSourceType.RADIO_STREAM, station.streamUrl());
+    }
+
+    public TrackLoop getLoop() {
+        return loop;
+    }
+
     /** Save a new station to the user file. */
     public void addStation(RadioStation station) {
         stations.add(station);
+        updateLoop();
         saveUserFile();
     }
 

@@ -1,7 +1,5 @@
-package fr.gueffier.craftfm.source.local;
+package fr.gueffier.craftfm.audio;
 
-import fr.gueffier.craftfm.audio.AudioSourceType;
-import fr.gueffier.craftfm.audio.TrackInfo;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,16 +8,16 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-class LocalPlaylistTest {
+class TrackLoopTest {
 
-    private final LocalPlaylist playlist = new LocalPlaylist();
+    private final TrackLoop playlist = new TrackLoop();
 
     private static TrackInfo track(String name) {
         return new TrackInfo(name, "", "", -1L, AudioSourceType.LOCAL_FILE, name);
     }
 
     private static List<TrackInfo> tracks(String... names) {
-        return Stream.of(names).map(LocalPlaylistTest::track).toList();
+        return Stream.of(names).map(TrackLoopTest::track).toList();
     }
 
     @Test
@@ -101,6 +99,24 @@ class LocalPlaylistTest {
         assertEquals("B", playlist.nextAfterFailure().title());
         assertEquals("C", playlist.nextAfterFailure().title());
         assertNull(playlist.nextAfterFailure());
+    }
+
+    @Test
+    void skipsUnplayableTracksInTheDirectionOfTheUser() {
+        playlist.setTracks(tracks("A", "B", "C"));
+        playlist.select(track("C"));
+        assertEquals("B", playlist.previous().title());
+        assertEquals("A", playlist.nextAfterFailure().title());
+        assertEquals("B", playlist.next().title());
+        assertEquals("C", playlist.nextAfterFailure().title());
+    }
+
+    @Test
+    void aDuplicateDoesNotBlockTheLoop() {
+        playlist.setTracks(tracks("A", "B", "A", "C"));
+        playlist.select(track("B"));
+        assertEquals("C", playlist.next().title());
+        assertEquals("A", playlist.next().title());
     }
 
     @Test

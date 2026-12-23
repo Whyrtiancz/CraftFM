@@ -12,7 +12,6 @@ import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
 import com.sedmelluq.discord.lavaplayer.track.AudioTrackEndReason;
 import fr.gueffier.craftfm.CraftFM;
 import fr.gueffier.craftfm.CraftFMConfig;
-import fr.gueffier.craftfm.source.local.LocalPlayer;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -30,6 +29,9 @@ import java.util.function.Consumer;
  */
 @OnlyIn(Dist.CLIENT)
 public class AudioEngine {
+
+    /** A radio that stops before this is considered off air, rather than briefly disconnected. */
+    private static final long MIN_RADIO_PLAY_MS = 5000;
 
     private static AudioEngine INSTANCE;
 
@@ -51,6 +53,8 @@ public class AudioEngine {
         playerManager = new DefaultAudioPlayerManager();
         // LavaPlayer outputs Opus by default; OpenAL needs raw little-endian 16-bit PCM.
         playerManager.getConfiguration().setOutputFormat(StandardAudioDataFormats.DISCORD_PCM_S16_LE);
+        // By default a track is dropped after one minute without being read, e.g. while paused.
+        playerManager.setPlayerCleanupThreshold(Long.MAX_VALUE);
         AudioSourceManagers.registerLocalSource(playerManager);
         AudioSourceManagers.registerRemoteSources(playerManager);
 
@@ -60,15 +64,17 @@ public class AudioEngine {
         audioPlayer.addListener(new AudioEventAdapter() {
             @Override
             public void onTrackEnd(AudioPlayer player, AudioTrack track, AudioTrackEndReason reason) {
+                if (reason.mayStartNext) ended(track, reason == AudioTrackEndReason.LOAD_FAILED);
+            }
+
+            /** The station is connected but has been sending nothing for a while (10 s by default). */
+            @Override
+            public void onTrackStuck(AudioPlayer player, AudioTrack track, long thresholdMs) {
                 TrackInfo info = (TrackInfo) track.getUserData();
-                if (!reason.mayStartNext || currentTrack.get() != info) return;
-                // A track that ends without having played anything is broken, even if LavaPlayer loaded it.
-                if (reason == AudioTrackEndReason.LOAD_FAILED || track.getPosition() == 0) {
-                    fail(info);
-                } else {
-                    state.set(PlaybackState.STOPPED);
-                    notifyTrackEnd(info, false);
-                }
+                if (info.sourceType() != AudioSourceType.RADIO_STREAM) return;
+                CraftFM.LOGGER.warn("[CraftFM] No signal from {}", info.title());
+                player.stopTrack();
+                ended(track, false);
             }
         });
 
@@ -76,11 +82,25 @@ public class AudioEngine {
         bufferPool.init(audioPlayer);
     }
 
+    private void ended(AudioTrack track, boolean loadFailed) {
+        TrackInfo info = (TrackInfo) track.getUserData();
+        if (currentTrack.get() != info) return;
+        // LavaPlayer may load a broken track, which then ends without having really played.
+        long played = track.getPosition();
+        boolean broken = info.sourceType() == AudioSourceType.RADIO_STREAM ? played < MIN_RADIO_PLAY_MS : played == 0;
+        if (loadFailed || broken) {
+            fail(info);
+        } else {
+            state.set(PlaybackState.STOPPED);
+            notifyTrackEnd(info, false);
+        }
+    }
+
     /** Creates the engine on first call, which must therefore happen on the render thread. */
     public static AudioEngine getInstance() {
         if (INSTANCE == null) {
             INSTANCE = new AudioEngine();
-            INSTANCE.setOnTrackEnd(LocalPlayer::onTrackEnded);
+            INSTANCE.setOnTrackEnd(LoopPlayer::onTrackEnded);
         }
         return INSTANCE;
     }

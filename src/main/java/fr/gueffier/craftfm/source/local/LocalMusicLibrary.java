@@ -4,6 +4,7 @@ import fr.gueffier.craftfm.CraftFM;
 import fr.gueffier.craftfm.CraftFMConfig;
 import fr.gueffier.craftfm.audio.AudioSourceType;
 import fr.gueffier.craftfm.audio.TrackInfo;
+import fr.gueffier.craftfm.audio.TrackLoop;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.loading.FMLPaths;
@@ -37,7 +38,7 @@ public class LocalMusicLibrary {
      */
     private static final long REFRESH_INTERVAL_MS = 3000;
 
-    private final LocalPlaylist playlist = new LocalPlaylist();
+    private final TrackLoop playlist = new TrackLoop();
     private volatile Path root;
     private Thread refreshThread;
 
@@ -134,7 +135,7 @@ public class LocalMusicLibrary {
         return root;
     }
 
-    public LocalPlaylist getPlaylist() {
+    public TrackLoop getPlaylist() {
         return playlist;
     }
 

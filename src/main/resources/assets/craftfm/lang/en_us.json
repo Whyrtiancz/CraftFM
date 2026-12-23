@@ -37,7 +37,9 @@
   "craftfm.spotify.error.timeout": "Spotify login timed out: no answer from the browser. Try again.",
   "craftfm.spotify.error.denied": "Login was refused on Spotify.",
   "craftfm.spotify.error.failed": "Spotify login failed. Check the Client ID and try again.",
-  "craftfm.radio.error": "%s is not responding. Try again later.",
+  "craftfm.radio.error": "No radio is responding. Check your Internet connection.",
+  "craftfm.radio.connecting": "Connecting to %s...",
+  "craftfm.radio.playing": "Now playing: %s",
 
   "craftfm.walkman.tooltip.equip": "Equip in Curios slot to play music",
   "craftfm.walkman.tooltip.playing": "Now playing: %s",

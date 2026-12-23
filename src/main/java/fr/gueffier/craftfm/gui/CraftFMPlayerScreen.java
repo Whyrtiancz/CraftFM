@@ -3,7 +3,7 @@ package fr.gueffier.craftfm.gui;
 import fr.gueffier.craftfm.audio.AudioEngine;
 import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.gui.widget.PlaybackControlsWidget;
-import fr.gueffier.craftfm.source.local.LocalPlayer;
+import fr.gueffier.craftfm.audio.LoopPlayer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -48,8 +48,8 @@ public class CraftFMPlayerScreen extends Screen {
         // Persistent playback controls at the bottom
         controls = new PlaybackControlsWidget(0, height - CONTROLS_HEIGHT, width, CONTROLS_HEIGHT,
                 () -> null,
-                LocalPlayer::previous,
-                LocalPlayer::next);
+                LoopPlayer::previous,
+                LoopPlayer::next);
         addRenderableWidget(controls);
     }
 

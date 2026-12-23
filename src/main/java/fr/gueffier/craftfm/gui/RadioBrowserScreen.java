@@ -2,6 +2,8 @@ package fr.gueffier.craftfm.gui;
 
 import fr.gueffier.craftfm.audio.AudioEngine;
 import fr.gueffier.craftfm.audio.AudioSourceType;
+import fr.gueffier.craftfm.audio.LoopPlayer;
+import fr.gueffier.craftfm.audio.PlaybackState;
 import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.source.radio.RadioStation;
 import fr.gueffier.craftfm.source.radio.RadioStationRegistry;
@@ -78,9 +80,7 @@ public class RadioBrowserScreen extends Screen {
     }
 
     private void playStation(RadioStation station) {
-        TrackInfo info = new TrackInfo(station.name(), "Radio", "", -1L,
-                AudioSourceType.RADIO_STREAM, station.streamUrl());
-        AudioEngine.getInstance().play(station.streamUrl(), info);
+        LoopPlayer.play(RadioStationRegistry.toTrack(station));
     }
 
     @Override
@@ -88,9 +88,20 @@ public class RadioBrowserScreen extends Screen {
         // Draws the blurred background: anything drawn before it would be hidden.
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
-        TrackInfo failed = AudioEngine.isInitialised() ? AudioEngine.getInstance().getFailedTrack() : null;
-        if (failed != null && failed.sourceType() == AudioSourceType.RADIO_STREAM) {
-            graphics.drawCenteredString(font, Component.translatable("craftfm.radio.error", failed.title()),
+        if (AudioEngine.isInitialised()) renderStatus(graphics, AudioEngine.getInstance());
+    }
+
+    /** Shows the station being played, which may not be the one clicked if that one is off air. */
+    private void renderStatus(GuiGraphics graphics, AudioEngine engine) {
+        TrackInfo current = engine.getCurrentTrack();
+        TrackInfo failed = engine.getFailedTrack();
+        if (current != null && current.sourceType() == AudioSourceType.RADIO_STREAM) {
+            boolean connecting = engine.getState() == PlaybackState.BUFFERING;
+            graphics.drawCenteredString(font, Component.translatable(
+                            connecting ? "craftfm.radio.connecting" : "craftfm.radio.playing", current.title()),
+                    width / 2, 19, connecting ? 0xFFFF55 : 0x55FF55);
+        } else if (failed != null && failed.sourceType() == AudioSourceType.RADIO_STREAM) {
+            graphics.drawCenteredString(font, Component.translatable("craftfm.radio.error"),
                     width / 2, 19, 0xFF5555);
         }
     }

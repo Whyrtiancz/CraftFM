@@ -6,7 +6,7 @@ import fr.gueffier.craftfm.gui.CraftFMConfigScreen;
 import fr.gueffier.craftfm.gui.CraftFMPlayerScreen;
 import fr.gueffier.craftfm.gui.hud.MusicHudOverlay;
 import fr.gueffier.craftfm.source.local.LocalMusicLibrary;
-import fr.gueffier.craftfm.source.local.LocalPlayer;
+import fr.gueffier.craftfm.audio.LoopPlayer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -106,8 +106,8 @@ public class CraftFMClient {
                 }
             }
 
-            if (KEY_NEXT.consumeClick()) LocalPlayer.next();
-            if (KEY_PREV.consumeClick()) LocalPlayer.previous();
+            if (KEY_NEXT.consumeClick()) LoopPlayer.next();
+            if (KEY_PREV.consumeClick()) LoopPlayer.previous();
 
             if (KEY_VOL_UP.consumeClick() && AudioEngine.isInitialised()) {
                 AudioEngine engine = AudioEngine.getInstance();

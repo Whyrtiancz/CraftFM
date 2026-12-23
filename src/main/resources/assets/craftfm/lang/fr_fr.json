@@ -37,7 +37,9 @@
   "craftfm.spotify.error.timeout": "Connexion Spotify expirée : aucune réponse du navigateur. Réessaie.",
   "craftfm.spotify.error.denied": "Connexion refusée sur Spotify.",
   "craftfm.spotify.error.failed": "La connexion à Spotify a échoué. Vérifie le Client ID et réessaie.",
-  "craftfm.radio.error": "%s ne répond pas. Réessaie plus tard.",
+  "craftfm.radio.error": "Aucune radio ne répond. Vérifie ta connexion Internet.",
+  "craftfm.radio.connecting": "Connexion à %s...",
+  "craftfm.radio.playing": "En lecture : %s",
 
   "craftfm.walkman.tooltip.equip": "À équiper dans l'emplacement Curios pour écouter de la musique",
   "craftfm.walkman.tooltip.playing": "En lecture : %s",

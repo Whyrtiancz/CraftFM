@@ -5,7 +5,7 @@ import fr.gueffier.craftfm.audio.AudioSourceType;
 import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.gui.widget.TrackListWidget;
 import fr.gueffier.craftfm.source.local.LocalMusicLibrary;
-import fr.gueffier.craftfm.source.local.LocalPlayer;
+import fr.gueffier.craftfm.audio.LoopPlayer;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -33,7 +33,7 @@ public class LocalMusicBrowserScreen extends Screen {
         int listTop = 50;
         int listHeight = height - listTop - 50;
         trackList = new TrackListWidget(minecraft, width, listHeight, listTop, 22);
-        trackList.setOnDoubleClick(LocalPlayer::play);
+        trackList.setOnDoubleClick(LoopPlayer::play);
         addRenderableWidget(trackList);
 
         searchBox = new EditBox(font, 8, 24, width - 16, 18, Component.translatable("craftfm.gui.search"));
