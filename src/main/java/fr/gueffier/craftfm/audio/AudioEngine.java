@@ -11,12 +11,14 @@ import com.sedmelluq.discord.lavaplayer.tools.FriendlyException;
 import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
 import com.sedmelluq.discord.lavaplayer.track.AudioTrackEndReason;
 import fr.gueffier.craftfm.CraftFM;
-import fr.gueffier.craftfm.CraftFMConfig;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -33,6 +35,8 @@ public class AudioEngine {
     /** A radio that stops before this is considered off air, rather than briefly disconnected. */
     private static final long MIN_RADIO_PLAY_MS = 5000;
 
+    private static final int TEST_TIMEOUT_SECONDS = 15;
+
     private static AudioEngine INSTANCE;
 
     private final AudioPlayerManager playerManager;
@@ -42,7 +46,6 @@ public class AudioEngine {
     private final AtomicReference<PlaybackState> state = new AtomicReference<>(PlaybackState.STOPPED);
     private final AtomicReference<TrackInfo> currentTrack = new AtomicReference<>(null);
     private final AtomicReference<TrackInfo> failedTrack = new AtomicReference<>(null);
-    private float currentVolume = (float) (double) CraftFMConfig.DEFAULT_VOLUME.get();
 
     @Nullable
     private Consumer<TrackInfo> onTrackStart;
@@ -59,7 +62,6 @@ public class AudioEngine {
         AudioSourceManagers.registerRemoteSources(playerManager);
 
         audioPlayer = playerManager.createPlayer();
-        audioPlayer.setVolume((int) (CraftFMConfig.DEFAULT_VOLUME.get() * 100));
 
         audioPlayer.addListener(new AudioEventAdapter() {
             @Override
@@ -80,6 +82,7 @@ public class AudioEngine {
 
         bufferPool = new OpenALBufferPool();
         bufferPool.init(audioPlayer);
+        applyVolume();
     }
 
     private void ended(AudioTrack track, boolean loadFailed) {
@@ -156,6 +159,40 @@ public class AudioEngine {
         });
     }
 
+    /**
+     * Checks that an address gives something playable, without disturbing what is being played.
+     * The callback runs on the client thread.
+     */
+    public void testStream(String url, Consumer<Boolean> callback) {
+        CompletableFuture<Boolean> result = new CompletableFuture<>();
+        Future<Void> loading = playerManager.loadItem(url, new AudioLoadResultHandler() {
+            @Override
+            public void trackLoaded(AudioTrack track) {
+                result.complete(true);
+            }
+
+            @Override
+            public void playlistLoaded(com.sedmelluq.discord.lavaplayer.track.AudioPlaylist playlist) {
+                result.complete(!playlist.getTracks().isEmpty());
+            }
+
+            @Override
+            public void noMatches() {
+                result.complete(false);
+            }
+
+            @Override
+            public void loadFailed(FriendlyException exception) {
+                CraftFM.LOGGER.warn("[CraftFM] Address not playable: {}", exception.getMessage());
+                result.complete(false);
+            }
+        });
+        result.orTimeout(TEST_TIMEOUT_SECONDS, TimeUnit.SECONDS).whenComplete((playable, timeout) -> {
+            if (timeout != null) loading.cancel(true);
+            Minecraft.getInstance().execute(() -> callback.accept(timeout == null && playable));
+        });
+    }
+
     private void start(AudioTrack track, TrackInfo trackInfo) {
         // Stopped or replaced while it was loading
         if (currentTrack.get() != trackInfo) return;
@@ -209,15 +246,9 @@ public class AudioEngine {
         bufferPool.stop();
     }
 
-    public void setVolume(float volume) {
-        currentVolume = Math.max(0.0f, Math.min(1.0f, volume));
-        int v = (int) (currentVolume * 100);
-        audioPlayer.setVolume(v);
-        bufferPool.setVolume(currentVolume);
-    }
-
-    public float getVolume() {
-        return currentVolume;
+    /** Only OpenAL applies the volume: LavaPlayer stays at 100 %, or it would be applied twice. */
+    void applyVolume() {
+        bufferPool.setVolume(VolumeControl.get());
     }
 
     public void seek(long ms) {

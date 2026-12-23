@@ -31,7 +31,7 @@ public class CraftFMConfig {
                 .define("localMusicFolder", "");
 
         DEFAULT_VOLUME = BUILDER
-                .comment("Default playback volume (0.0 to 1.0)")
+                .comment("Playback volume (0.0 to 1.0), updated by the volume keys")
                 .defineInRange("defaultVolume", 0.8, 0.0, 1.0);
 
         HUD_POSITION = BUILDER

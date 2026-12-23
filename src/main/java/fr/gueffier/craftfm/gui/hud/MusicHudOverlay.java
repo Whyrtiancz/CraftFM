@@ -5,6 +5,7 @@ import fr.gueffier.craftfm.CraftFMConfig;
 import fr.gueffier.craftfm.audio.AudioEngine;
 import fr.gueffier.craftfm.audio.PlaybackState;
 import fr.gueffier.craftfm.audio.TrackInfo;
+import fr.gueffier.craftfm.audio.VolumeControl;
 import fr.gueffier.craftfm.registry.ModItems;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -68,6 +69,10 @@ public class MusicHudOverlay implements LayeredDraw.Layer {
         // Label
         graphics.drawString(mc.font, "♪ " + label, x + 4, y + 4, 0xFFFFFF, false);
 
+        // Volume
+        graphics.drawString(mc.font, Component.translatable("craftfm.hud.volume", VolumeControl.getPercent()),
+                x + 4, y + 16, 0xAAAAAA, false);
+
         // Progress bar
         long pos = engine.getPositionMs();
         long dur = track != null ? track.durationMs() : 0;
@@ -82,7 +87,7 @@ public class MusicHudOverlay implements LayeredDraw.Layer {
         // Time label
         if (dur > 0) {
             String time = formatTime(pos) + " / " + formatTime(dur);
-            graphics.drawString(mc.font, time, x + 4, y + 14, 0xAAAAAA, false);
+            graphics.drawString(mc.font, time, x + WIDGET_W - 4 - mc.font.width(time), y + 16, 0xAAAAAA, false);
         }
     }
 

@@ -195,6 +195,30 @@ jar {
 
 assemble.dependsOn shadowJar
 
+// When building outside OneDrive (see above), still put the mod where one expects it: build/libs.
+// Not a Copy task: Gradle would track that folder, and fail to clean it up in OneDrive.
+def projectLibs = file('build/libs')
+if (layout.buildDirectory.dir('libs').get().asFile != projectLibs) {
+    def modJar = shadowJar.archiveFile
+    def copyModJar = tasks.register('copyModJar') {
+        description = 'Copies the mod into the build/libs folder of the project.'
+        dependsOn shadowJar
+        doLast {
+            File source = modJar.get().asFile
+            File target = new File(projectLibs, source.name)
+            // Leave an identical copy alone, so that OneDrive does not upload it again
+            if (target.length() != source.length() || target.lastModified() != source.lastModified()) {
+                projectLibs.mkdirs()
+                java.nio.file.Files.copy(source.toPath(), target.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.COPY_ATTRIBUTES)
+            }
+            println "Mod : ${target}"
+        }
+    }
+    assemble.dependsOn copyModJar
+}
+
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
             minecraft_version      : minecraft_version,

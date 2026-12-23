@@ -8,6 +8,7 @@ import fr.gueffier.craftfm.gui.hud.MusicHudOverlay;
 import fr.gueffier.craftfm.source.local.LocalMusicLibrary;
 import fr.gueffier.craftfm.source.radio.RadioStationRegistry;
 import fr.gueffier.craftfm.audio.LoopPlayer;
+import fr.gueffier.craftfm.audio.VolumeControl;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -96,6 +97,8 @@ public class CraftFMClient {
 
         @SubscribeEvent
         public static void onClientTickPost(ClientTickEvent.Post event) {
+            VolumeControl.tick();
+
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc.player == null || mc.screen != null) return;
 
@@ -116,14 +119,9 @@ public class CraftFMClient {
             if (KEY_PREV.consumeClick()) LoopPlayer.previous();
             if (KEY_SWITCH_SOURCE.consumeClick()) LoopPlayer.switchSource();
 
-            if (KEY_VOL_UP.consumeClick() && AudioEngine.isInitialised()) {
-                AudioEngine engine = AudioEngine.getInstance();
-                engine.setVolume(Math.min(1.0f, engine.getVolume() + 0.05f));
-            }
-            if (KEY_VOL_DOWN.consumeClick() && AudioEngine.isInitialised()) {
-                AudioEngine engine = AudioEngine.getInstance();
-                engine.setVolume(Math.max(0.0f, engine.getVolume() - 0.05f));
-            }
+            // Holding the key gives several clicks per tick
+            while (KEY_VOL_UP.consumeClick()) VolumeControl.increase();
+            while (KEY_VOL_DOWN.consumeClick()) VolumeControl.decrease();
         }
     }
 }

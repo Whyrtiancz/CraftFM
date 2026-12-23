@@ -19,6 +19,7 @@
   "screen.craftfm.config": "Réglages de CraftFM",
 
   "craftfm.hud.now_playing": "En cours de lecture",
+  "craftfm.hud.volume": "Volume : %s %%",
   "craftfm.hud.buffering": "Chargement...",
 
   "craftfm.spotify.connect": "Se connecter à Spotify",
@@ -36,7 +37,15 @@
   "craftfm.source.no_walkman": "Équipe le Walkman pour écouter de la musique",
 
   "craftfm.radio.add_station": "Ajouter une radio",
-  "craftfm.radio.stream_url": "URL du flux",
+  "craftfm.radio.stream_url": "Adresse du flux audio",
+  "craftfm.radio.url_hint": "Il faut l'adresse du flux audio (souvent en .mp3, .aac, .pls ou .m3u), pas celle du site de la radio.",
+  "craftfm.radio.missing_name": "Donne un nom à la radio.",
+  "craftfm.radio.invalid_url": "Adresse invalide : elle doit commencer par http:// ou https://",
+  "craftfm.radio.duplicate": "Cette radio est déjà dans la liste.",
+  "craftfm.radio.unreachable": "Cette radio ne répond pas, ou ce n'est pas un flux audio.",
+  "craftfm.radio.add_anyway": "Ajouter quand même",
+  "craftfm.radio.save_failed": "Impossible d'enregistrer la radio.",
+  "craftfm.radio.remove": "Supprimer cette radio",
   "craftfm.radio.station_name": "Nom de la radio",
   "craftfm.spotify.error.missing_client_id": "Client ID Spotify manquant : ajoute-le dans les réglages de CraftFM (à créer sur developer.spotify.com).",
   "craftfm.spotify.error.port_in_use": "Le port de connexion Spotify est déjà utilisé par un autre programme. Change redirectPort dans la configuration.",
