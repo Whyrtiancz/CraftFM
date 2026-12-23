@@ -5,6 +5,7 @@ import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.gui.widget.TrackListWidget;
 import fr.gueffier.craftfm.source.spotify.SpotifyAuthManager;
 import fr.gueffier.craftfm.source.spotify.SpotifyLibrary;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,6 +18,8 @@ public class SpotifyBrowserScreen extends Screen {
     private final Screen parent;
     private TrackListWidget trackList;
     private boolean connecting = false;
+    @Nullable
+    private Component error;
 
     public SpotifyBrowserScreen(@Nullable Screen parent) {
         super(Component.translatable("screen.craftfm.spotify"));
@@ -38,13 +41,19 @@ public class SpotifyBrowserScreen extends Screen {
 
     private void startAuth() {
         connecting = true;
-        SpotifyAuthManager.getInstance().startAuthFlow().thenAccept(success -> {
+        error = null;
+        SpotifyAuthManager.getInstance().startAuthFlow().thenAccept(result -> Minecraft.getInstance().execute(() -> {
+            // A newer attempt replaced this one and will report its own result.
+            if (result == SpotifyAuthManager.AuthResult.CANCELLED) return;
             connecting = false;
-            minecraft.execute(() -> {
+            if (result != SpotifyAuthManager.AuthResult.SUCCESS) {
+                error = Component.translatable(result.translationKey());
+            }
+            if (Minecraft.getInstance().screen == this) {
                 clearWidgets();
                 init();
-            });
-        });
+            }
+        }));
     }
 
     private void buildAuthenticatedUI() {
@@ -92,6 +101,9 @@ public class SpotifyBrowserScreen extends Screen {
             graphics.drawCenteredString(font,
                     Component.translatable("craftfm.spotify.disclaimer"),
                     width / 2, height / 2 + 20, 0xAAAAAA);
+        }
+        if (error != null) {
+            graphics.drawWordWrap(font, error, width / 2 - 150, height / 2 + 36, 300, 0xFF5555);
         }
     }
 

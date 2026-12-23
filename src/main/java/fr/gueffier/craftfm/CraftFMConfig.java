@@ -27,11 +27,11 @@ public class CraftFMConfig {
         BUILDER.push("general");
 
         LOCAL_MUSIC_FOLDER = BUILDER
-                .comment("Absolute path to the music folder on disk")
+                .comment("Absolute path to the music folder on disk. Leave empty to use .CraftFM in the game directory")
                 .define("localMusicFolder", "");
 
         DEFAULT_VOLUME = BUILDER
-                .comment("Default playback volume (0.0 to 1.0)")
+                .comment("Playback volume (0.0 to 1.0), updated by the volume keys")
                 .defineInRange("defaultVolume", 0.8, 0.0, 1.0);
 
         HUD_POSITION = BUILDER

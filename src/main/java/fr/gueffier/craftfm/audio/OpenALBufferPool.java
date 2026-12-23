@@ -5,6 +5,7 @@ import com.sedmelluq.discord.lavaplayer.track.playback.AudioFrame;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.lwjgl.openal.AL10;
+import org.lwjgl.openal.ALC10;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
@@ -30,19 +31,38 @@ public class OpenALBufferPool {
     private final ArrayDeque<Integer> freeBuffers = new ArrayDeque<>();
     private int alSource = AL10.AL_NONE;
     private boolean paused;
+    private float volume = 1.0f;
     private AudioPlayer audioPlayer;
 
     public void init(AudioPlayer player) {
         this.audioPlayer = player;
+        createSource();
+    }
+
+    private void createSource() {
+        alSource = AL10.AL_NONE;
+        freeBuffers.clear();
+        if (ALC10.alcGetCurrentContext() == MemoryUtil.NULL) return; // no audio device
+
         alSource = AL10.alGenSources();
         AL10.alGenBuffers(buffers);
         for (int bufferId : buffers) freeBuffers.add(bufferId);
-        AL10.alSourcef(alSource, AL10.AL_GAIN, 1.0f);
+        AL10.alSourcef(alSource, AL10.AL_GAIN, volume);
+    }
+
+    /**
+     * Must be called when Minecraft restarted its sound engine (audio device change, F3+T...).
+     * The previous source and buffers disappeared with the old OpenAL context. They must not be
+     * deleted: in the new context, the same names may belong to Minecraft.
+     */
+    public void onContextRecreated() {
+        createSource();
     }
 
     public void setVolume(float volume) {
+        this.volume = Math.max(0.0f, Math.min(1.0f, volume));
         if (alSource != AL10.AL_NONE) {
-            AL10.alSourcef(alSource, AL10.AL_GAIN, Math.max(0.0f, Math.min(1.0f, volume)));
+            AL10.alSourcef(alSource, AL10.AL_GAIN, this.volume);
         }
     }
 
@@ -115,8 +135,8 @@ public class OpenALBufferPool {
         stop();
         if (alSource != AL10.AL_NONE) {
             AL10.alDeleteSources(alSource);
+            AL10.alDeleteBuffers(buffers);
             alSource = AL10.AL_NONE;
         }
-        AL10.alDeleteBuffers(buffers);
     }
 }

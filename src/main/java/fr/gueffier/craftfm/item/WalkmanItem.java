@@ -28,6 +28,12 @@ public class WalkmanItem extends Item implements ICurioItem {
         // This hook only fires server-side logic (none needed currently).
     }
 
+    /** Right-clicking with the Walkman in hand puts it in its slot, like armor. */
+    @Override
+    public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) {
+        return true;
+    }
+
     @Override
     public void onEquip(SlotContext slotContext, ItemStack prevStack, ItemStack stack) {
         if (slotContext.entity().level().isClientSide()) {

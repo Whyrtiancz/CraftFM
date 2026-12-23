@@ -13,6 +13,13 @@ tasks.named('wrapper', Wrapper).configure {
 version = mod_version
 group = mod_group_id
 
+// OneDrive turns the folders it syncs into read-only reparse points, which Gradle then fails to
+// delete ("Failed to clean up stale outputs"). When the project lives in OneDrive, build outside it.
+def localAppData = System.getenv('LOCALAPPDATA')
+if (localAppData && projectDir.toPath().any { it.toString().startsWith('OneDrive') }) {
+    layout.buildDirectory = new File(localAppData, "gradle-builds/${rootProject.name}")
+}
+
 sourceSets.main.resources {
     srcDir('src/generated/resources')
     exclude("**/*.bbmodel")
@@ -105,6 +112,15 @@ dependencies {
 
     // OkHttp for Spotify Web API calls
     shadow("com.squareup.okhttp3:okhttp:4.12.0")
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.2"
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.test)
+
+test {
+    useJUnitPlatform()
 }
 
 // Bundled-library content that must never reach the game.
@@ -179,6 +195,30 @@ jar {
 
 assemble.dependsOn shadowJar
 
+// When building outside OneDrive (see above), still put the mod where one expects it: build/libs.
+// Not a Copy task: Gradle would track that folder, and fail to clean it up in OneDrive.
+def projectLibs = file('build/libs')
+if (layout.buildDirectory.dir('libs').get().asFile != projectLibs) {
+    def modJar = shadowJar.archiveFile
+    def copyModJar = tasks.register('copyModJar') {
+        description = 'Copies the mod into the build/libs folder of the project.'
+        dependsOn shadowJar
+        doLast {
+            File source = modJar.get().asFile
+            File target = new File(projectLibs, source.name)
+            // Leave an identical copy alone, so that OneDrive does not upload it again
+            if (target.length() != source.length() || target.lastModified() != source.lastModified()) {
+                projectLibs.mkdirs()
+                java.nio.file.Files.copy(source.toPath(), target.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.COPY_ATTRIBUTES)
+            }
+            println "Mod : ${target}"
+        }
+    }
+    assemble.dependsOn copyModJar
+}
+
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
             minecraft_version      : minecraft_version,
@@ -193,7 +233,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     inputs.properties replaceProperties
     expand replaceProperties
     from "src/main/templates"
-    into "build/generated/sources/modMetadata"
+    into layout.buildDirectory.dir("generated/sources/modMetadata")
 }
 
 sourceSets.main.resources.srcDir generateModMetadata

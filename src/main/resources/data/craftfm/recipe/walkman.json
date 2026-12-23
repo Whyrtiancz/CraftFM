@@ -1,14 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "IGI",
-    "IDI",
-    "III"
+    "IRI",
+    "GDG",
+    "IRI"
   ],
   "key": {
     "I": { "item": "minecraft:iron_ingot" },
     "G": { "item": "minecraft:gold_ingot" },
-    "D": { "item": "minecraft:music_disc_13" }
+    "D": { "item": "minecraft:diamond" },
+    "R": { "item": "minecraft:redstone" }
   },
   "result": {
     "id": "craftfm:walkman",

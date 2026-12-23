@@ -5,6 +5,10 @@ import fr.gueffier.craftfm.audio.AudioEngine;
 import fr.gueffier.craftfm.gui.CraftFMConfigScreen;
 import fr.gueffier.craftfm.gui.CraftFMPlayerScreen;
 import fr.gueffier.craftfm.gui.hud.MusicHudOverlay;
+import fr.gueffier.craftfm.source.local.LocalMusicLibrary;
+import fr.gueffier.craftfm.source.radio.RadioStationRegistry;
+import fr.gueffier.craftfm.audio.LoopPlayer;
+import fr.gueffier.craftfm.audio.VolumeControl;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -17,6 +21,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
@@ -37,6 +42,9 @@ public class CraftFMClient {
     public static final KeyMapping KEY_PREV = new KeyMapping(
             "key.craftfm.prev_track", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_BRACKET), "key.categories.craftfm");
+    public static final KeyMapping KEY_SWITCH_SOURCE = new KeyMapping(
+            "key.craftfm.switch_source", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_N), "key.categories.craftfm");
     public static final KeyMapping KEY_VOL_UP = new KeyMapping(
             "key.craftfm.volume_up", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_KP_ADD), "key.categories.craftfm");
@@ -52,10 +60,18 @@ public class CraftFMClient {
         modEventBus.addListener(this::onClientSetup);
         modEventBus.addListener(this::onRegisterKeyMappings);
         modEventBus.addListener(this::onRegisterGuiLayers);
+        modEventBus.addListener(this::onSoundEngineLoad);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
+        LocalMusicLibrary.getInstance().initialise();
+        RadioStationRegistry.getInstance().load();
         CraftFM.LOGGER.info("[CraftFM] Client setup complete");
+    }
+
+    /** Fired after each (re)start of Minecraft's sound engine, e.g. when the audio device changes. */
+    private void onSoundEngineLoad(SoundEngineLoadEvent event) {
+        if (AudioEngine.isInitialised()) AudioEngine.getInstance().onSoundEngineRestarted();
     }
 
     private void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
@@ -63,6 +79,7 @@ public class CraftFMClient {
         event.register(KEY_PLAY_PAUSE);
         event.register(KEY_NEXT);
         event.register(KEY_PREV);
+        event.register(KEY_SWITCH_SOURCE);
         event.register(KEY_VOL_UP);
         event.register(KEY_VOL_DOWN);
     }
@@ -80,6 +97,8 @@ public class CraftFMClient {
 
         @SubscribeEvent
         public static void onClientTickPost(ClientTickEvent.Post event) {
+            VolumeControl.tick();
+
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc.player == null || mc.screen != null) return;
 
@@ -96,14 +115,13 @@ public class CraftFMClient {
                 }
             }
 
-            if (KEY_VOL_UP.consumeClick() && AudioEngine.isInitialised()) {
-                AudioEngine engine = AudioEngine.getInstance();
-                engine.setVolume(Math.min(1.0f, engine.getVolume() + 0.05f));
-            }
-            if (KEY_VOL_DOWN.consumeClick() && AudioEngine.isInitialised()) {
-                AudioEngine engine = AudioEngine.getInstance();
-                engine.setVolume(Math.max(0.0f, engine.getVolume() - 0.05f));
-            }
+            if (KEY_NEXT.consumeClick()) LoopPlayer.next();
+            if (KEY_PREV.consumeClick()) LoopPlayer.previous();
+            if (KEY_SWITCH_SOURCE.consumeClick()) LoopPlayer.switchSource();
+
+            // Holding the key gives several clicks per tick
+            while (KEY_VOL_UP.consumeClick()) VolumeControl.increase();
+            while (KEY_VOL_DOWN.consumeClick()) VolumeControl.decrease();
         }
     }
 }
