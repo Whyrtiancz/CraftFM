@@ -39,7 +39,7 @@ public class AudioTickHandler {
     }
 
     @SuppressWarnings("deprecation")
-    private static boolean isWalkmanEquipped(Player player) {
+    static boolean isWalkmanEquipped(Player player) {
         return CuriosApi.getCuriosHelper()
                 .findFirstCurio(player, ModItems.WALKMAN.get())
                 .isPresent();

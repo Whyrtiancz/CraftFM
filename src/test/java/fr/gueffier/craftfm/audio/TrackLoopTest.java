@@ -44,6 +44,15 @@ class TrackLoopTest {
     }
 
     @Test
+    void firstRestartsFromTheBeginning() {
+        assertNull(playlist.first());
+        playlist.setTracks(tracks("A", "B", "C"));
+        playlist.select(track("C"));
+        assertEquals("A", playlist.first().title());
+        assertEquals("B", playlist.next().title());
+    }
+
+    @Test
     void repeatsASingleTrack() {
         playlist.setTracks(tracks("A"));
         playlist.select(track("A"));

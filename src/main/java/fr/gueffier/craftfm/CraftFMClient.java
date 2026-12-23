@@ -6,6 +6,7 @@ import fr.gueffier.craftfm.gui.CraftFMConfigScreen;
 import fr.gueffier.craftfm.gui.CraftFMPlayerScreen;
 import fr.gueffier.craftfm.gui.hud.MusicHudOverlay;
 import fr.gueffier.craftfm.source.local.LocalMusicLibrary;
+import fr.gueffier.craftfm.source.radio.RadioStationRegistry;
 import fr.gueffier.craftfm.audio.LoopPlayer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.ResourceLocation;
@@ -40,6 +41,9 @@ public class CraftFMClient {
     public static final KeyMapping KEY_PREV = new KeyMapping(
             "key.craftfm.prev_track", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_BRACKET), "key.categories.craftfm");
+    public static final KeyMapping KEY_SWITCH_SOURCE = new KeyMapping(
+            "key.craftfm.switch_source", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_N), "key.categories.craftfm");
     public static final KeyMapping KEY_VOL_UP = new KeyMapping(
             "key.craftfm.volume_up", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_KP_ADD), "key.categories.craftfm");
@@ -60,6 +64,7 @@ public class CraftFMClient {
 
     private void onClientSetup(FMLClientSetupEvent event) {
         LocalMusicLibrary.getInstance().initialise();
+        RadioStationRegistry.getInstance().load();
         CraftFM.LOGGER.info("[CraftFM] Client setup complete");
     }
 
@@ -73,6 +78,7 @@ public class CraftFMClient {
         event.register(KEY_PLAY_PAUSE);
         event.register(KEY_NEXT);
         event.register(KEY_PREV);
+        event.register(KEY_SWITCH_SOURCE);
         event.register(KEY_VOL_UP);
         event.register(KEY_VOL_DOWN);
     }
@@ -108,6 +114,7 @@ public class CraftFMClient {
 
             if (KEY_NEXT.consumeClick()) LoopPlayer.next();
             if (KEY_PREV.consumeClick()) LoopPlayer.previous();
+            if (KEY_SWITCH_SOURCE.consumeClick()) LoopPlayer.switchSource();
 
             if (KEY_VOL_UP.consumeClick() && AudioEngine.isInitialised()) {
                 AudioEngine engine = AudioEngine.getInstance();

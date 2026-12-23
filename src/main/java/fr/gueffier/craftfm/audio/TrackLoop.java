@@ -58,6 +58,14 @@ public class TrackLoop {
         if (index >= 0) setCurrent(index);
     }
 
+    /** Goes back to the first track. Null when there are no tracks. */
+    @Nullable
+    public synchronized TrackInfo first() {
+        failuresInARow = 0;
+        direction = 1;
+        return tracks.isEmpty() ? null : setCurrent(0);
+    }
+
     /** Moves to the following track, back to the first one after the last. Null when there are no tracks. */
     @Nullable
     public synchronized TrackInfo next() {

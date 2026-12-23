@@ -7,6 +7,7 @@
   "key.craftfm.play_pause": "Lecture/Pause",
   "key.craftfm.next_track": "Piste suivante",
   "key.craftfm.prev_track": "Piste précédente",
+  "key.craftfm.switch_source": "Changer de source",
   "key.craftfm.volume_up": "Augmenter le volume",
   "key.craftfm.volume_down": "Baisser le volume",
   "key.categories.craftfm": "CraftFM",
@@ -28,6 +29,11 @@
   "craftfm.local.open_folder": "Ouvrir le dossier",
   "craftfm.local.empty": "Aucune musique : dépose tes fichiers audio dans le dossier.",
   "craftfm.local.error": "Lecture impossible : %s",
+
+  "craftfm.source.switched": "Source : %s",
+  "craftfm.source.unavailable": "Indisponible : %s. Passage à %s",
+  "craftfm.source.none": "Aucune source disponible",
+  "craftfm.source.no_walkman": "Équipe le Walkman pour écouter de la musique",
 
   "craftfm.radio.add_station": "Ajouter une radio",
   "craftfm.radio.stream_url": "URL du flux",
