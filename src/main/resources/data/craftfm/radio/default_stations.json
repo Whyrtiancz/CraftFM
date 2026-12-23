@@ -7,13 +7,13 @@
   },
   {
     "name": "SomaFM Groove Salad",
-    "streamUrl": "http://ice1.somafm.com/groovesalad-128-mp3",
+    "streamUrl": "https://somafm.com/groovesalad.pls",
     "genre": "Ambient",
     "iconUrl": ""
   },
   {
     "name": "SomaFM Drone Zone",
-    "streamUrl": "http://ice1.somafm.com/dronezone-128-mp3",
+    "streamUrl": "https://somafm.com/dronezone.pls",
     "genre": "Ambient",
     "iconUrl": ""
   },

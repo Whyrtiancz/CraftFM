@@ -88,6 +88,11 @@ public class RadioBrowserScreen extends Screen {
         // Draws the blurred background: anything drawn before it would be hidden.
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+        TrackInfo failed = AudioEngine.isInitialised() ? AudioEngine.getInstance().getFailedTrack() : null;
+        if (failed != null && failed.sourceType() == AudioSourceType.RADIO_STREAM) {
+            graphics.drawCenteredString(font, Component.translatable("craftfm.radio.error", failed.title()),
+                    width / 2, 19, 0xFF5555);
+        }
     }
 
     @Override

@@ -13,6 +13,13 @@ tasks.named('wrapper', Wrapper).configure {
 version = mod_version
 group = mod_group_id
 
+// OneDrive turns the folders it syncs into read-only reparse points, which Gradle then fails to
+// delete ("Failed to clean up stale outputs"). When the project lives in OneDrive, build outside it.
+def localAppData = System.getenv('LOCALAPPDATA')
+if (localAppData && projectDir.toPath().any { it.toString().startsWith('OneDrive') }) {
+    layout.buildDirectory = new File(localAppData, "gradle-builds/${rootProject.name}")
+}
+
 sourceSets.main.resources {
     srcDir('src/generated/resources')
     exclude("**/*.bbmodel")
@@ -193,7 +200,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     inputs.properties replaceProperties
     expand replaceProperties
     from "src/main/templates"
-    into "build/generated/sources/modMetadata"
+    into layout.buildDirectory.dir("generated/sources/modMetadata")
 }
 
 sourceSets.main.resources.srcDir generateModMetadata

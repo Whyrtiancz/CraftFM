@@ -36,6 +36,7 @@ public class AudioEngine {
 
     private final AtomicReference<PlaybackState> state = new AtomicReference<>(PlaybackState.STOPPED);
     private final AtomicReference<TrackInfo> currentTrack = new AtomicReference<>(null);
+    private final AtomicReference<TrackInfo> failedTrack = new AtomicReference<>(null);
     private float currentVolume = (float) (double) CraftFMConfig.DEFAULT_VOLUME.get();
 
     @Nullable
@@ -83,6 +84,7 @@ public class AudioEngine {
     public void play(String identifier, TrackInfo trackInfo) {
         state.set(PlaybackState.BUFFERING);
         currentTrack.set(trackInfo);
+        failedTrack.set(null);
 
         playerManager.loadItem(identifier, new AudioLoadResultHandler() {
             @Override
@@ -106,15 +108,29 @@ public class AudioEngine {
             @Override
             public void noMatches() {
                 CraftFM.LOGGER.warn("[CraftFM] No audio source matched: {}", identifier);
-                state.set(PlaybackState.STOPPED);
+                fail(trackInfo);
             }
 
             @Override
             public void loadFailed(FriendlyException exception) {
                 CraftFM.LOGGER.error("[CraftFM] Failed to load track: {}", exception.getMessage());
-                state.set(PlaybackState.STOPPED);
+                fail(trackInfo);
             }
         });
+    }
+
+    /** Marks a track as unplayable, unless the user already picked another one. */
+    private void fail(TrackInfo trackInfo) {
+        if (!currentTrack.compareAndSet(trackInfo, null)) return;
+        audioPlayer.stopTrack();
+        state.set(PlaybackState.STOPPED);
+        failedTrack.set(trackInfo);
+    }
+
+    /** The last requested track if it could not be loaded, null otherwise. */
+    @Nullable
+    public TrackInfo getFailedTrack() {
+        return failedTrack.get();
     }
 
     public void pause() {

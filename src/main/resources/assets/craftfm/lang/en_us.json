@@ -28,6 +28,12 @@
   "craftfm.radio.add_station": "Add Station",
   "craftfm.radio.stream_url": "Stream URL",
   "craftfm.radio.station_name": "Station Name",
+  "craftfm.spotify.error.missing_client_id": "Missing Spotify Client ID: add it in the CraftFM settings (create one on developer.spotify.com).",
+  "craftfm.spotify.error.port_in_use": "The Spotify login port is already used by another program. Change redirectPort in the config.",
+  "craftfm.spotify.error.timeout": "Spotify login timed out: no answer from the browser. Try again.",
+  "craftfm.spotify.error.denied": "Login was refused on Spotify.",
+  "craftfm.spotify.error.failed": "Spotify login failed. Check the Client ID and try again.",
+  "craftfm.radio.error": "%s is not responding. Try again later.",
 
   "craftfm.walkman.tooltip.equip": "Equip in Curios slot to play music",
   "craftfm.walkman.tooltip.playing": "Now playing: %s",
