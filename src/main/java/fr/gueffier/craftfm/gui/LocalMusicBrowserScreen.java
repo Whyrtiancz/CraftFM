@@ -5,20 +5,23 @@ import fr.gueffier.craftfm.audio.AudioSourceType;
 import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.gui.widget.TrackListWidget;
 import fr.gueffier.craftfm.source.local.LocalMusicLibrary;
-import fr.gueffier.craftfm.source.local.LocalPlaylist;
+import fr.gueffier.craftfm.source.local.LocalPlayer;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 public class LocalMusicBrowserScreen extends Screen {
 
     private final Screen parent;
     private TrackListWidget trackList;
     private EditBox searchBox;
-    private final LocalPlaylist playlist = new LocalPlaylist();
+    /** Tracks the list was built from, to notice when the folder changed. */
+    private List<TrackInfo> shownTracks = List.of();
 
     public LocalMusicBrowserScreen(@Nullable Screen parent) {
         super(Component.translatable("screen.craftfm.local"));
@@ -27,35 +30,38 @@ public class LocalMusicBrowserScreen extends Screen {
 
     @Override
     protected void init() {
-        LocalMusicLibrary lib = LocalMusicLibrary.getInstance();
-        lib.initialise();
-
         int listTop = 50;
         int listHeight = height - listTop - 50;
         trackList = new TrackListWidget(minecraft, width, listHeight, listTop, 22);
-        trackList.setTracks(lib.getTracks());
-        playlist.setTracks(lib.getTracks());
-        trackList.setOnDoubleClick(this::playTrack);
+        trackList.setOnDoubleClick(LocalPlayer::play);
         addRenderableWidget(trackList);
 
         searchBox = new EditBox(font, 8, 24, width - 16, 18, Component.translatable("craftfm.gui.search"));
         searchBox.setHint(Component.translatable("craftfm.gui.search"));
-        searchBox.setResponder(query -> {
-            if (query.isBlank()) {
-                trackList.setTracks(lib.getTracks());
-            } else {
-                trackList.setTracks(lib.search(query));
-            }
-        });
+        searchBox.setResponder(query -> refreshList());
         addRenderableWidget(searchBox);
+        refreshList();
 
         addRenderableWidget(net.minecraft.client.gui.components.Button
                 .builder(Component.translatable("craftfm.gui.back"), b -> minecraft.setScreen(parent))
                 .bounds(8, height - 24, 80, 20).build());
+
+        addRenderableWidget(net.minecraft.client.gui.components.Button
+                .builder(Component.translatable("craftfm.local.open_folder"),
+                        b -> Util.getPlatform().openPath(LocalMusicLibrary.getInstance().getFolder()))
+                .bounds(width - 128, height - 24, 120, 20).build());
     }
 
-    private void playTrack(TrackInfo track) {
-        AudioEngine.getInstance().play(track.uri(), track);
+    private void refreshList() {
+        LocalMusicLibrary lib = LocalMusicLibrary.getInstance();
+        shownTracks = lib.getTracks();
+        String query = searchBox.getValue();
+        trackList.setTracks(query.isBlank() ? shownTracks : lib.search(query));
+    }
+
+    @Override
+    public void tick() {
+        if (shownTracks != LocalMusicLibrary.getInstance().getTracks()) refreshList();
     }
 
     @Override
@@ -63,6 +69,15 @@ public class LocalMusicBrowserScreen extends Screen {
         // Draws the blurred background: anything drawn before it would be hidden.
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+        if (shownTracks.isEmpty()) {
+            graphics.drawCenteredString(font, Component.translatable("craftfm.local.empty"),
+                    width / 2, height / 2, 0xAAAAAA);
+        }
+        TrackInfo failed = AudioEngine.isInitialised() ? AudioEngine.getInstance().getFailedTrack() : null;
+        if (failed != null && failed.sourceType() == AudioSourceType.LOCAL_FILE) {
+            graphics.drawCenteredString(font, Component.translatable("craftfm.local.error", failed.title()),
+                    width / 2, height - 44, 0xFF5555);
+        }
     }
 
     @Override

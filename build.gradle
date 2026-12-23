@@ -112,6 +112,15 @@ dependencies {
 
     // OkHttp for Spotify Web API calls
     shadow("com.squareup.okhttp3:okhttp:4.12.0")
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.2"
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.test)
+
+test {
+    useJUnitPlatform()
 }
 
 // Bundled-library content that must never reach the game.

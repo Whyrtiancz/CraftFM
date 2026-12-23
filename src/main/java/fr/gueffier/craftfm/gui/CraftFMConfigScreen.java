@@ -1,6 +1,7 @@
 package fr.gueffier.craftfm.gui;
 
 import fr.gueffier.craftfm.CraftFMConfig;
+import fr.gueffier.craftfm.source.local.LocalMusicLibrary;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -32,6 +33,8 @@ public class CraftFMConfigScreen extends Screen {
         // Music folder
         folderBox = new EditBox(font, cx - 100, 50, 200, 18,
                 Component.translatable("craftfm.configuration.craftfm.client.toml.localMusicFolder"));
+        folderBox.setMaxLength(1024); // the default of 32 would cut the path
+        folderBox.setHint(Component.literal(LocalMusicLibrary.DEFAULT_FOLDER));
         folderBox.setValue(CraftFMConfig.LOCAL_MUSIC_FOLDER.get());
         addRenderableWidget(folderBox);
 
@@ -77,6 +80,7 @@ public class CraftFMConfigScreen extends Screen {
         CraftFMConfig.LOCAL_MUSIC_FOLDER.set(folderBox.getValue());
         CraftFMConfig.SPOTIFY_CLIENT_ID.set(clientIdBox.getValue());
         CraftFMConfig.save();
+        LocalMusicLibrary.getInstance().initialise();
         onClose();
     }
 

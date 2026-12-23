@@ -5,89 +5,94 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
+/**
+ * Endless playback order of the local tracks: after the last one comes the first one.
+ * The track list can change at any time without losing the position.
+ */
 @OnlyIn(Dist.CLIENT)
 public class LocalPlaylist {
 
-    public enum RepeatMode { OFF, ONE, ALL }
+    private List<TrackInfo> tracks = List.of();
+    /** Index of the current track or, once it was removed (or before any was played), of the one to play next. */
+    private int position = 0;
+    @Nullable
+    private String currentUri;
+    private int failuresInARow = 0;
 
-    private final List<TrackInfo> tracks = new ArrayList<>();
-    private final ArrayDeque<TrackInfo> queue = new ArrayDeque<>();
-    private int currentIndex = -1;
-    private RepeatMode repeatMode = RepeatMode.OFF;
-    private boolean shuffle = false;
+    /** Replaces the track list, keeping the place of the current track even if it was removed. */
+    public synchronized void setTracks(List<TrackInfo> newTracks) {
+        List<TrackInfo> old = tracks;
+        tracks = List.copyOf(newTracks);
 
-    public void setTracks(List<TrackInfo> newTracks) {
-        tracks.clear();
-        tracks.addAll(newTracks);
-        if (shuffle) {
-            List<TrackInfo> shuffled = new ArrayList<>(tracks);
-            Collections.shuffle(shuffled);
-            queue.clear();
-            queue.addAll(shuffled);
-        } else {
-            queue.clear();
-            queue.addAll(tracks);
+        int index = indexOf(currentUri);
+        if (index >= 0) {
+            position = index;
+            return;
         }
-        currentIndex = -1;
+        if (currentUri == null && position == 0) return;
+
+        // The current track is gone: resume at the first following track that is still there.
+        currentUri = null;
+        for (int i = position; i < old.size(); i++) {
+            int following = indexOf(old.get(i).uri());
+            if (following >= 0) {
+                position = following;
+                return;
+            }
+        }
+        position = 0;
+    }
+
+    /** Makes a track chosen by the user the current one. */
+    public synchronized void select(TrackInfo track) {
+        failuresInARow = 0;
+        int index = indexOf(track.uri());
+        if (index >= 0) setCurrent(index);
+    }
+
+    /** Moves to the following track, back to the first one after the last. Null when there are no tracks. */
+    @Nullable
+    public synchronized TrackInfo next() {
+        failuresInARow = 0;
+        return advance();
+    }
+
+    /** Moves to the preceding track, or to the last one from the first. Null when there are no tracks. */
+    @Nullable
+    public synchronized TrackInfo previous() {
+        failuresInARow = 0;
+        if (tracks.isEmpty()) return null;
+        return setCurrent(Math.floorMod(position - 1, tracks.size()));
+    }
+
+    /** Skips the current, unplayable track. Null once every track has failed in a row. */
+    @Nullable
+    public synchronized TrackInfo nextAfterFailure() {
+        failuresInARow++;
+        return failuresInARow >= tracks.size() ? null : advance();
     }
 
     @Nullable
-    public TrackInfo next() {
-        if (repeatMode == RepeatMode.ONE && currentIndex >= 0 && currentIndex < tracks.size()) {
-            return tracks.get(currentIndex);
-        }
-        if (!queue.isEmpty()) {
-            TrackInfo track = queue.poll();
-            currentIndex = tracks.indexOf(track);
-            return track;
-        }
-        if (repeatMode == RepeatMode.ALL) {
-            setTracks(tracks);
-            return next();
-        }
-        return null;
+    private TrackInfo advance() {
+        if (tracks.isEmpty()) return null;
+        return setCurrent(currentUri == null ? position : (position + 1) % tracks.size());
     }
 
-    @Nullable
-    public TrackInfo previous() {
-        if (currentIndex > 0) {
-            currentIndex--;
-            return tracks.get(currentIndex);
+    private TrackInfo setCurrent(int index) {
+        TrackInfo track = tracks.get(index);
+        position = index;
+        currentUri = track.uri();
+        return track;
+    }
+
+    private int indexOf(@Nullable String uri) {
+        for (int i = 0; i < tracks.size(); i++) {
+            if (tracks.get(i).uri().equals(uri)) return i;
         }
-        return null;
+        return -1;
     }
 
-    @Nullable
-    public TrackInfo current() {
-        if (currentIndex >= 0 && currentIndex < tracks.size()) {
-            return tracks.get(currentIndex);
-        }
-        return null;
-    }
-
-    public void enqueue(TrackInfo track) {
-        queue.addFirst(track);
-    }
-
-    public RepeatMode getRepeatMode() { return repeatMode; }
-    public void setRepeatMode(RepeatMode mode) { this.repeatMode = mode; }
-
-    public boolean isShuffle() { return shuffle; }
-    public void setShuffle(boolean shuffle) {
-        this.shuffle = shuffle;
-        if (shuffle) {
-            List<TrackInfo> remaining = new ArrayList<>(queue);
-            Collections.shuffle(remaining);
-            queue.clear();
-            queue.addAll(remaining);
-        }
-    }
-
-    public List<TrackInfo> getTracks() { return List.copyOf(tracks); }
-    public boolean isEmpty() { return tracks.isEmpty(); }
+    public synchronized List<TrackInfo> getTracks() { return tracks; }
 }

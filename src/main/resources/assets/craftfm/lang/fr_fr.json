@@ -25,6 +25,10 @@
   "craftfm.spotify.connected": "Connecté",
   "craftfm.spotify.disclaimer": "Nécessite Spotify Premium. CraftFM n'est pas affilié à Spotify.",
 
+  "craftfm.local.open_folder": "Ouvrir le dossier",
+  "craftfm.local.empty": "Aucune musique : dépose tes fichiers audio dans le dossier.",
+  "craftfm.local.error": "Lecture impossible : %s",
+
   "craftfm.radio.add_station": "Ajouter une radio",
   "craftfm.radio.stream_url": "URL du flux",
   "craftfm.radio.station_name": "Nom de la radio",

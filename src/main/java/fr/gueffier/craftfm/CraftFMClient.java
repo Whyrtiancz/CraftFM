@@ -5,6 +5,8 @@ import fr.gueffier.craftfm.audio.AudioEngine;
 import fr.gueffier.craftfm.gui.CraftFMConfigScreen;
 import fr.gueffier.craftfm.gui.CraftFMPlayerScreen;
 import fr.gueffier.craftfm.gui.hud.MusicHudOverlay;
+import fr.gueffier.craftfm.source.local.LocalMusicLibrary;
+import fr.gueffier.craftfm.source.local.LocalPlayer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -17,6 +19,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
@@ -52,10 +55,17 @@ public class CraftFMClient {
         modEventBus.addListener(this::onClientSetup);
         modEventBus.addListener(this::onRegisterKeyMappings);
         modEventBus.addListener(this::onRegisterGuiLayers);
+        modEventBus.addListener(this::onSoundEngineLoad);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
+        LocalMusicLibrary.getInstance().initialise();
         CraftFM.LOGGER.info("[CraftFM] Client setup complete");
+    }
+
+    /** Fired after each (re)start of Minecraft's sound engine, e.g. when the audio device changes. */
+    private void onSoundEngineLoad(SoundEngineLoadEvent event) {
+        if (AudioEngine.isInitialised()) AudioEngine.getInstance().onSoundEngineRestarted();
     }
 
     private void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
@@ -95,6 +105,9 @@ public class CraftFMClient {
                     default -> {}
                 }
             }
+
+            if (KEY_NEXT.consumeClick()) LocalPlayer.next();
+            if (KEY_PREV.consumeClick()) LocalPlayer.previous();
 
             if (KEY_VOL_UP.consumeClick() && AudioEngine.isInitialised()) {
                 AudioEngine engine = AudioEngine.getInstance();

@@ -12,11 +12,14 @@ import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
 import com.sedmelluq.discord.lavaplayer.track.AudioTrackEndReason;
 import fr.gueffier.craftfm.CraftFM;
 import fr.gueffier.craftfm.CraftFMConfig;
+import fr.gueffier.craftfm.source.local.LocalPlayer;
+import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -42,7 +45,7 @@ public class AudioEngine {
     @Nullable
     private Consumer<TrackInfo> onTrackStart;
     @Nullable
-    private Runnable onTrackEnd;
+    private BiConsumer<TrackInfo, Boolean> onTrackEnd;
 
     private AudioEngine() {
         playerManager = new DefaultAudioPlayerManager();
@@ -57,9 +60,14 @@ public class AudioEngine {
         audioPlayer.addListener(new AudioEventAdapter() {
             @Override
             public void onTrackEnd(AudioPlayer player, AudioTrack track, AudioTrackEndReason reason) {
-                if (reason.mayStartNext) {
+                TrackInfo info = (TrackInfo) track.getUserData();
+                if (!reason.mayStartNext || currentTrack.get() != info) return;
+                // A track that ends without having played anything is broken, even if LavaPlayer loaded it.
+                if (reason == AudioTrackEndReason.LOAD_FAILED || track.getPosition() == 0) {
+                    fail(info);
+                } else {
                     state.set(PlaybackState.STOPPED);
-                    if (onTrackEnd != null) onTrackEnd.run();
+                    notifyTrackEnd(info, false);
                 }
             }
         });
@@ -72,6 +80,7 @@ public class AudioEngine {
     public static AudioEngine getInstance() {
         if (INSTANCE == null) {
             INSTANCE = new AudioEngine();
+            INSTANCE.setOnTrackEnd(LocalPlayer::onTrackEnded);
         }
         return INSTANCE;
     }
@@ -80,8 +89,20 @@ public class AudioEngine {
         return INSTANCE != null;
     }
 
-    /** Load and play a URL or file path string. */
+    /** Load and play a URL or file path string, cutting off what is playing or paused. */
     public void play(String identifier, TrackInfo trackInfo) {
+        audioPlayer.stopTrack();
+        audioPlayer.setPaused(false);
+        bufferPool.stop();
+        load(identifier, trackInfo);
+    }
+
+    /** Same as {@link #play}, but lets the end of the previous track, still buffered, be heard. */
+    public void playNext(String identifier, TrackInfo trackInfo) {
+        load(identifier, trackInfo);
+    }
+
+    private void load(String identifier, TrackInfo trackInfo) {
         state.set(PlaybackState.BUFFERING);
         currentTrack.set(trackInfo);
         failedTrack.set(null);
@@ -89,19 +110,15 @@ public class AudioEngine {
         playerManager.loadItem(identifier, new AudioLoadResultHandler() {
             @Override
             public void trackLoaded(AudioTrack track) {
-                audioPlayer.playTrack(track);
-                state.set(PlaybackState.PLAYING);
-                if (onTrackStart != null) onTrackStart.accept(trackInfo);
+                start(track, trackInfo);
             }
 
             @Override
             public void playlistLoaded(com.sedmelluq.discord.lavaplayer.track.AudioPlaylist playlist) {
                 if (!playlist.getTracks().isEmpty()) {
-                    audioPlayer.playTrack(playlist.getTracks().get(0));
-                    state.set(PlaybackState.PLAYING);
-                    if (onTrackStart != null) onTrackStart.accept(trackInfo);
+                    start(playlist.getTracks().get(0), trackInfo);
                 } else {
-                    state.set(PlaybackState.STOPPED);
+                    fail(trackInfo);
                 }
             }
 
@@ -119,12 +136,32 @@ public class AudioEngine {
         });
     }
 
+    private void start(AudioTrack track, TrackInfo trackInfo) {
+        // Stopped or replaced while it was loading
+        if (currentTrack.get() != trackInfo) return;
+        track.setUserData(trackInfo);
+        state.set(PlaybackState.PLAYING);
+        audioPlayer.playTrack(track);
+        if (onTrackStart != null) onTrackStart.accept(trackInfo);
+    }
+
+    private void notifyTrackEnd(TrackInfo trackInfo, boolean failed) {
+        Minecraft.getInstance().execute(() -> {
+            // The user may have started something else in the meantime
+            TrackInfo current = currentTrack.get();
+            if (onTrackEnd != null && state.get() == PlaybackState.STOPPED && (current == null || current == trackInfo)) {
+                onTrackEnd.accept(trackInfo, failed);
+            }
+        });
+    }
+
     /** Marks a track as unplayable, unless the user already picked another one. */
     private void fail(TrackInfo trackInfo) {
         if (!currentTrack.compareAndSet(trackInfo, null)) return;
         audioPlayer.stopTrack();
         state.set(PlaybackState.STOPPED);
         failedTrack.set(trackInfo);
+        notifyTrackEnd(trackInfo, true);
     }
 
     /** The last requested track if it could not be loaded, null otherwise. */
@@ -175,6 +212,11 @@ public class AudioEngine {
         bufferPool.tick();
     }
 
+    /** Moves the output to the new OpenAL context after Minecraft restarted its sound engine. */
+    public void onSoundEngineRestarted() {
+        bufferPool.onContextRecreated();
+    }
+
     public PlaybackState getState() {
         return state.get();
     }
@@ -193,7 +235,11 @@ public class AudioEngine {
         this.onTrackStart = callback;
     }
 
-    public void setOnTrackEnd(Runnable callback) {
+    /**
+     * Called on the client thread when a track ended by itself, or could not be played (true).
+     * Not called when the user stopped or replaced it.
+     */
+    public void setOnTrackEnd(BiConsumer<TrackInfo, Boolean> callback) {
         this.onTrackEnd = callback;
     }
 
