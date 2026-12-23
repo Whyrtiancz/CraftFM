@@ -156,10 +156,27 @@ shadowJar {
     configurations = [project.configurations.shadow]
     archiveClassifier = ''
 
+    // Two mods exporting the same package prevent the game from starting, and other mods do bring
+    // Kotlin, Jackson... so every bundled library gets moved to a package of our own.
     // Do NOT relocate com.sedmelluq: LavaPlayer's native decoders (MP3, AAC, Opus...) are bound
     // through JNI to the original class names, relocating them breaks playback.
-    relocate 'xyz.gianlu.librespot', 'fr.gueffier.craftfm.shadow.librespot'
-    relocate 'okhttp3', 'fr.gueffier.craftfm.shadow.okhttp3'
+    [
+            'com.fasterxml.jackson',
+            'com.google.protobuf',
+            'com.lmax.disruptor',
+            'com.spotify',
+            'javazoom.jl',
+            'kotlin',
+            'net.iharder',
+            'okhttp3',
+            'okio',
+            'org.intellij.lang',
+            'org.jetbrains.annotations',
+            'org.json',
+            'org.jsoup',
+            'org.mozilla',
+            'xyz.gianlu',
+    ].each { relocate it, "fr.gueffier.craftfm.shadow.${it}" }
 
     exclude runtimeProvidedPaths
 
@@ -223,7 +240,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
+            neo_version_min        : neo_version_min,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
