@@ -11,8 +11,9 @@ public class ModItems {
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(CraftFM.MODID);
 
-    public static final DeferredItem<WalkmanItem> WALKMAN = ITEMS.register(
+    // NeoForge 26.x: use registerItem so the ID is set on the Properties before the factory runs.
+    public static final DeferredItem<WalkmanItem> WALKMAN = ITEMS.registerItem(
             "walkman",
-            () -> new WalkmanItem(new Item.Properties().stacksTo(1))
+            properties -> new WalkmanItem(properties.stacksTo(1))
     );
 }

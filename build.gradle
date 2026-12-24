@@ -78,7 +78,11 @@ neoForge {
 
 configurations {
     shadow
-    implementation.extendsFrom shadow
+    // Shadow libs must be available at compile time. They must NOT be on the raw runtime
+    // classpath in dev runs: librespot-player is a fat JAR that embeds log4j, which comes
+    // before the game's log4j-core on the classpath and causes a silent log4j init failure.
+    // devLibsJar (see below) strips those packages and is used for runtime instead.
+    compileOnly.extendsFrom shadow
     runtimeClasspath.extendsFrom localRuntime
 }
 
@@ -172,6 +176,12 @@ def devLibsJar = tasks.register('devLibsJar', com.github.jengelman.gradle.plugin
     exclude runtimeProvidedPaths
     mergeServiceFiles()
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// In dev runs, NeoForge uses runtimeClasspath. Wire the filtered devLibsJar so it reaches
+// the run classpath instead of the raw shadow JARs (which contain conflicting packages).
+dependencies {
+    runtimeOnly(project.files(devLibsJar))
 }
 
 // Regular jar gets 'dev' classifier; shadow jar (no classifier) is the distributable
