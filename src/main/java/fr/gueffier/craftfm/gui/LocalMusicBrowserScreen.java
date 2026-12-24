@@ -68,15 +68,15 @@ public class LocalMusicBrowserScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         // Draws the blurred background: anything drawn before it would be hidden.
         super.extractRenderState(graphics);
-        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFF);
+        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);
         if (shownTracks.isEmpty()) {
             graphics.centeredText(font, Component.translatable("craftfm.local.empty"),
-                    width / 2, height / 2, 0xAAAAAA);
+                    width / 2, height / 2, 0xFFAAAAAA);
         }
         TrackInfo failed = AudioEngine.isInitialised() ? AudioEngine.getInstance().getFailedTrack() : null;
         if (failed != null && failed.sourceType() == AudioSourceType.LOCAL_FILE) {
             graphics.centeredText(font, Component.translatable("craftfm.local.error", failed.title()),
-                    width / 2, height - 44, 0xFF5555);
+                    width / 2, height - 44, 0xFFFF5555);
         }
     }
 

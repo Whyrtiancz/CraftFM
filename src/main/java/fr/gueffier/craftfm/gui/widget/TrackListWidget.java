@@ -41,9 +41,9 @@ public class TrackListWidget extends ObjectSelectionList<TrackListWidget.TrackEn
         public void extractContent(GuiGraphicsExtractor graphics, boolean isHovered) {
             String title = track.displayTitle();
             String artist = track.artist();
-            graphics.text(Minecraft.getInstance().font, title, getContentX() + 4, getContentY() + 2, 0xFFFFFF);
+            graphics.text(Minecraft.getInstance().font, title, getContentX() + 4, getContentY() + 2, 0xFFFFFFFF);
             if (!artist.isBlank()) {
-                graphics.text(Minecraft.getInstance().font, artist, getContentX() + 4, getContentY() + 12, 0xAAAAAA);
+                graphics.text(Minecraft.getInstance().font, artist, getContentX() + 4, getContentY() + 12, 0xFFAAAAAA);
             }
         }
 

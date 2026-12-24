@@ -71,7 +71,7 @@ public class PlaybackControlsWidget extends AbstractWidget {
             TrackInfo track = AudioEngine.getInstance().getCurrentTrack();
             if (track != null) {
                 graphics.text(Minecraft.getInstance().font,
-                        track.toShortString(), getX() + 8, getY() + 6, 0xFFFFFF);
+                        track.toShortString(), getX() + 8, getY() + 6, 0xFFFFFFFF);
             }
 
             // Progress bar

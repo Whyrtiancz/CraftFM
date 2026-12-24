@@ -56,7 +56,7 @@ public class RadioBrowserScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         // Draws the blurred background: anything drawn before it would be hidden.
         super.extractRenderState(graphics);
-        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFF);
+        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);
         if (AudioEngine.isInitialised()) renderStatus(graphics, AudioEngine.getInstance());
     }
 
@@ -68,10 +68,10 @@ public class RadioBrowserScreen extends Screen {
             boolean connecting = engine.getState() == PlaybackState.BUFFERING;
             graphics.centeredText(font, Component.translatable(
                             connecting ? "craftfm.radio.connecting" : "craftfm.radio.playing", current.title()),
-                    width / 2, 19, connecting ? 0xFFFF55 : 0x55FF55);
+                    width / 2, 19, connecting ? 0xFFFFFF55 : 0xFF55FF55);
         } else if (failed != null && failed.sourceType() == AudioSourceType.RADIO_STREAM) {
             graphics.centeredText(font, Component.translatable("craftfm.radio.error"),
-                    width / 2, 19, 0xFF5555);
+                    width / 2, 19, 0xFFFF5555);
         }
     }
 
@@ -107,12 +107,12 @@ public class RadioBrowserScreen extends Screen {
             @Override
             public void extractContent(GuiGraphicsExtractor g, boolean hovered) {
                 String name = minecraft.font.plainSubstrByWidth(station.name(), getContentWidth() - 8 - REMOVE_WIDTH);
-                g.text(minecraft.font, name, getContentX() + 4, getContentY() + 2, 0xFFFFFF);
-                g.text(minecraft.font, station.genre(), getContentX() + 4, getContentY() + 11, 0x888888);
+                g.text(minecraft.font, name, getContentX() + 4, getContentY() + 2, 0xFFFFFFFF);
+                g.text(minecraft.font, station.genre(), getContentX() + 4, getContentY() + 11, 0xFF888888);
                 if (removable) {
                     boolean overRemove = hovered && isOverRemove(g.mouseX());
                     g.centeredText(minecraft.font, "✕", getContentX() + getContentWidth() - REMOVE_WIDTH / 2, getContentY() + 4,
-                            overRemove ? 0xFF5555 : 0xAAAAAA);
+                            overRemove ? 0xFFFF5555 : 0xFFAAAAAA);
                     if (overRemove) g.setTooltipForNextFrame(Component.translatable("craftfm.radio.remove"), g.mouseX(), g.mouseY());
                 }
             }

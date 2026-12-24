@@ -93,13 +93,13 @@ public class CraftFMConfigScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         // Draws the blurred background: anything drawn before it would be hidden.
         super.extractRenderState(graphics);
-        graphics.centeredText(font, title, width / 2, 12, 0xFFFFFF);
+        graphics.centeredText(font, title, width / 2, 12, 0xFFFFFFFF);
         graphics.text(font,
                 Component.translatable("craftfm.configuration.craftfm.client.toml.localMusicFolder"),
-                width / 2 - 100, 38, 0xAAAAAA);
+                width / 2 - 100, 38, 0xFFAAAAAA);
         graphics.text(font,
                 Component.translatable("craftfm.configuration.craftfm.client.toml.spotifyClientId"),
-                width / 2 - 100, 88, 0xAAAAAA);
+                width / 2 - 100, 88, 0xFFAAAAAA);
     }
 
     @Override

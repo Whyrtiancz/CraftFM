@@ -63,11 +63,11 @@ public class MusicHudOverlay implements HudLayer {
         graphics.fill(x, y, x + WIDGET_W, y + WIDGET_H, 0xAA000000);
 
         // Label
-        graphics.text(mc.font, "♪ " + label, x + 4, y + 4, 0xFFFFFF, false);
+        graphics.text(mc.font, "♪ " + label, x + 4, y + 4, 0xFFFFFFFF, false);
 
         // Volume
         graphics.text(mc.font, Component.translatable("craftfm.hud.volume", VolumeControl.getPercent()),
-                x + 4, y + 16, 0xAAAAAA, false);
+                x + 4, y + 16, 0xFFAAAAAA, false);
 
         // Progress bar
         long pos = engine.getPositionMs();
@@ -83,7 +83,7 @@ public class MusicHudOverlay implements HudLayer {
         // Time label
         if (dur > 0) {
             String time = formatTime(pos) + " / " + formatTime(dur);
-            graphics.text(mc.font, time, x + WIDGET_W - 4 - mc.font.width(time), y + 16, 0xAAAAAA, false);
+            graphics.text(mc.font, time, x + WIDGET_W - 4 - mc.font.width(time), y + 16, 0xFFAAAAAA, false);
         }
     }
 
