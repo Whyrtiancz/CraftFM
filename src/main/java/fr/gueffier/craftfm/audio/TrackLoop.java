@@ -1,7 +1,5 @@
 package fr.gueffier.craftfm.audio;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.HashSet;
@@ -12,7 +10,6 @@ import java.util.Set;
  * Endless playback order of a list of tracks: after the last one comes the first one.
  * The track list can change at any time without losing the position.
  */
-@OnlyIn(Dist.CLIENT)
 public class TrackLoop {
 
     private List<TrackInfo> tracks = List.of();

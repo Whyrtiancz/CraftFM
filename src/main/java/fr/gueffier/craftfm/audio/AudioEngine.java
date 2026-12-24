@@ -12,8 +12,6 @@ import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
 import com.sedmelluq.discord.lavaplayer.track.AudioTrackEndReason;
 import fr.gueffier.craftfm.CraftFM;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.concurrent.CompletableFuture;
@@ -29,7 +27,6 @@ import java.util.function.Consumer;
  * Created lazily on first playback, once Minecraft has set up its OpenAL context.
  * OpenAL calls must come via {@link OpenALBufferPool#tick()} on the render thread.
  */
-@OnlyIn(Dist.CLIENT)
 public class AudioEngine {
 
     /** A radio that stops before this is considered off air, rather than briefly disconnected. */

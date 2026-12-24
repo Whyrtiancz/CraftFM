@@ -1,7 +1,5 @@
 package fr.gueffier.craftfm.audio;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
@@ -14,7 +12,6 @@ import java.util.function.Function;
  * A change of source in progress: tries each source once, in the order of the player tabs,
  * and remembers those that turned out to be unavailable.
  */
-@OnlyIn(Dist.CLIENT)
 class SourceSwitch {
 
     private final Deque<AudioSourceType> remaining = new ArrayDeque<>();

@@ -1,14 +1,11 @@
 package fr.gueffier.craftfm.audio;
 
 import fr.gueffier.craftfm.CraftFMConfig;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * The playback volume, kept in the config so that it is found again at the next launch.
  * Must be used on the client thread.
  */
-@OnlyIn(Dist.CLIENT)
 public final class VolumeControl {
 
     private static final int STEP_PERCENT = 5;

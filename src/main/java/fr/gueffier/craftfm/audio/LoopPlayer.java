@@ -8,8 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -18,7 +16,6 @@ import java.util.List;
  * Plays the local tracks in a loop, and the radio stations one after the other when they are off air.
  * All methods must be called on the client thread.
  */
-@OnlyIn(Dist.CLIENT)
 public final class LoopPlayer {
 
     /** What previous and next apply to when nothing is playing. */

@@ -5,8 +5,6 @@ import fr.gueffier.craftfm.CraftFMConfig;
 import fr.gueffier.craftfm.audio.AudioSourceType;
 import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.audio.TrackLoop;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.IOException;
@@ -21,7 +19,6 @@ import java.util.Locale;
  * Keeps the list of audio files of the music folder: .CraftFM in the game directory, unless
  * another folder is set in the config. Subfolders are included.
  */
-@OnlyIn(Dist.CLIENT)
 public class LocalMusicLibrary {
 
     public static final String DEFAULT_FOLDER = ".CraftFM";

@@ -12,15 +12,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.network.chat.Component;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import top.theillusivec4.curios.api.CuriosApi;
 
 /**
  * Heads-up display overlay showing the current track while the Walkman is equipped.
  * Registered via {@link net.neoforged.neoforge.client.event.RegisterGuiLayersEvent}.
  */
-@OnlyIn(Dist.CLIENT)
 public class MusicHudOverlay implements GuiLayer {
 
     private static final int PADDING = 6;

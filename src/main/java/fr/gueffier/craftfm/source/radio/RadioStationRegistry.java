@@ -8,8 +8,6 @@ import fr.gueffier.craftfm.audio.AudioSourceType;
 import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.audio.TrackLoop;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -29,7 +27,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Loads radio stations from the bundled resource file and from a user-editable
  * file in .minecraft/craftfm/radio_stations.json.
  */
-@OnlyIn(Dist.CLIENT)
 public class RadioStationRegistry {
 
     private static RadioStationRegistry INSTANCE;

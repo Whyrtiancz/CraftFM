@@ -4,8 +4,6 @@ import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager;
 import com.sedmelluq.discord.lavaplayer.source.AudioSourceManager;
 import com.sedmelluq.discord.lavaplayer.track.*;
 import fr.gueffier.craftfm.CraftFM;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.io.DataInput;
 import java.io.DataOutput;
@@ -20,7 +18,6 @@ import java.io.IOException;
  * stable enough to integrate, replace {@link #createTrack} with the actual
  * PlayableContentFeeder call.
  */
-@OnlyIn(Dist.CLIENT)
 public class SpotifySourceManager implements AudioSourceManager {
 
     public static final String SPOTIFY_TRACK_PREFIX = "spotify:track:";

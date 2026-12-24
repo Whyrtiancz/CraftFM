@@ -6,10 +6,10 @@
     "IRI"
   ],
   "key": {
-    "I": { "item": "minecraft:iron_ingot" },
-    "G": { "item": "minecraft:gold_ingot" },
-    "D": { "item": "minecraft:diamond" },
-    "R": { "item": "minecraft:redstone" }
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:gold_ingot",
+    "D": "minecraft:diamond",
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "craftfm:walkman",

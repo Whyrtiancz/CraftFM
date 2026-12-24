@@ -2,8 +2,6 @@ package fr.gueffier.craftfm.audio;
 
 import com.sedmelluq.discord.lavaplayer.player.AudioPlayer;
 import com.sedmelluq.discord.lavaplayer.track.playback.AudioFrame;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC10;
 import org.lwjgl.system.MemoryUtil;
@@ -19,7 +17,6 @@ import java.util.ArrayDeque;
  * ALL methods must be called on the render thread (OpenAL context owner).
  * LavaPlayer provides 48 kHz stereo 16-bit PCM frames at 20 ms intervals.
  */
-@OnlyIn(Dist.CLIENT)
 public class OpenALBufferPool {
 
     private static final Logger LOGGER = LogUtils.getLogger();

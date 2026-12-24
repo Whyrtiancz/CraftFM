@@ -3,8 +3,6 @@ package fr.gueffier.craftfm.source.spotify;
 import com.sun.net.httpserver.HttpServer;
 import fr.gueffier.craftfm.CraftFM;
 import fr.gueffier.craftfm.CraftFMConfig;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import com.mojang.blaze3d.Blaze3D;
 import okhttp3.*;
 
@@ -30,7 +28,6 @@ import java.util.concurrent.TimeoutException;
  * Opens the system browser, spins up a local HTTP server on the redirect port,
  * exchanges the auth code for tokens and stores them in memory.
  */
-@OnlyIn(Dist.CLIENT)
 public class SpotifyAuthManager {
 
     private static final String SPOTIFY_AUTH_URL = "https://accounts.spotify.com/authorize";

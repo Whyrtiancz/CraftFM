@@ -3,8 +3,6 @@ package fr.gueffier.craftfm.source.spotify;
 import fr.gueffier.craftfm.CraftFM;
 import fr.gueffier.craftfm.audio.AudioSourceType;
 import fr.gueffier.craftfm.audio.TrackInfo;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -16,7 +14,6 @@ import java.util.List;
 /**
  * Fetches library data from the Spotify Web API (playlists, tracks, search).
  */
-@OnlyIn(Dist.CLIENT)
 public class SpotifyLibrary {
 
     private static final String API_BASE = "https://api.spotify.com/v1";
