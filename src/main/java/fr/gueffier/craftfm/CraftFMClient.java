@@ -2,6 +2,7 @@ package fr.gueffier.craftfm;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import fr.gueffier.craftfm.audio.AudioEngine;
+import fr.gueffier.craftfm.audio.PlaybackState;
 import fr.gueffier.craftfm.gui.CraftFMConfigScreen;
 import fr.gueffier.craftfm.gui.CraftFMPlayerScreen;
 import fr.gueffier.craftfm.gui.hud.MusicHudOverlay;
@@ -21,6 +22,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
@@ -96,6 +98,19 @@ public class CraftFMClient {
 
     @EventBusSubscriber(modid = CraftFM.MODID, value = Dist.CLIENT)
     public static class GameEvents {
+
+        /**
+         * Suppress MC background music while CraftFM is active.
+         * Setting music to null stops any playing MC track and prevents new ones.
+         * Jukeboxes use SoundSource.RECORD and are unaffected.
+         */
+        @SubscribeEvent
+        public static void onSelectMusic(SelectMusicEvent event) {
+            if (AudioEngine.isInitialised()
+                    && AudioEngine.getInstance().getState() != PlaybackState.STOPPED) {
+                event.overrideMusic(null);
+            }
+        }
 
         @SubscribeEvent
         public static void onClientTickPost(ClientTickEvent.Post event) {
