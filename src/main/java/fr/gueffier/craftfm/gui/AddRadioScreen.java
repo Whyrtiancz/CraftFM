@@ -16,9 +16,9 @@ import net.minecraft.client.input.KeyEvent;
 /** Form to add a radio station, which is only added once it answered, unless the user insists. */
 public class AddRadioScreen extends Screen {
 
-    private static final int GREY = 0xAAAAAA;
-    private static final int YELLOW = 0xFFFF55;
-    private static final int RED = 0xFF5555;
+    private static final int GREY = 0xFFAAAAAA;
+    private static final int YELLOW = 0xFFFFFF55;
+    private static final int RED = 0xFFFF5555;
 
     private final Screen parent;
     private EditBox nameField;
@@ -136,9 +136,9 @@ public class AddRadioScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // Draws the blurred background: anything drawn before it would be hidden.
         super.extractRenderState(graphics, mouseX, mouseY, a);
-        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFF);
-        graphics.text(font, nameField.getMessage(), nameField.getX(), nameField.getY() - 11, 0xFFFFFF);
-        graphics.text(font, urlField.getMessage(), urlField.getX(), urlField.getY() - 11, 0xFFFFFF);
+        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);
+        graphics.text(font, nameField.getMessage(), nameField.getX(), nameField.getY() - 11, 0xFFFFFFFF);
+        graphics.text(font, urlField.getMessage(), urlField.getX(), urlField.getY() - 11, 0xFFFFFFFF);
         drawWrapped(graphics, Component.translatable("craftfm.radio.url_hint"), height / 2 + 7, GREY);
         drawWrapped(graphics, status, height / 2 + 36, statusColor);
     }

@@ -99,9 +99,9 @@ dependencies {
     localRuntime "top.theillusivec4.curios:curios-neoforge:17.0.2+26.3"
 
     // LavaPlayer (MP3, OGG, WAV, M4A, HTTP streams)
+    // httpclient is NOT excluded: MC 1.26.x no longer bundles Apache HttpClient.
     shadow("dev.arbjerg:lavaplayer:2.2.2") {
         exclude group: "com.sedmelluq", module: "udpqueue-natives"
-        exclude group: "org.apache.httpcomponents", module: "httpclient"
     }
 
     // librespot-java (Spotify Premium client)
@@ -130,7 +130,8 @@ def runtimeProvidedPaths = [
         'org/apache/logging/**',           // log4j
         'org/slf4j/**',                    // SLF4J
         'org/apache/commons/**',           // commons-io, commons-codec, ...
-        'org/apache/http/**',              // httpclient / httpcore
+        // 'org/apache/http/**' intentionally NOT excluded: MC 1.26.x dropped Apache HttpClient,
+        // so LavaPlayer must bundle it. MC 1.21.x provided it; keep this comment if backporting.
         'com/google/gson/**',
         'com/google/common/**',            // Guava
         'com/google/thirdparty/**',        // Guava

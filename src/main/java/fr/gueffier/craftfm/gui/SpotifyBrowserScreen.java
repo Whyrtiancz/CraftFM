@@ -91,19 +91,19 @@ public class SpotifyBrowserScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // Draws the blurred background: anything drawn before it would be hidden.
         super.extractRenderState(graphics, mouseX, mouseY, a);
-        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFF);
+        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);
         if (connecting) {
             graphics.centeredText(font,
                     Component.translatable("craftfm.spotify.connecting"),
-                    width / 2, height / 2 - 20, 0xFFFF55);
+                    width / 2, height / 2 - 20, 0xFFFFFF55);
         }
         if (!SpotifyAuthManager.getInstance().isAuthenticated() && !connecting) {
             graphics.centeredText(font,
                     Component.translatable("craftfm.spotify.disclaimer"),
-                    width / 2, height / 2 + 20, 0xAAAAAA);
+                    width / 2, height / 2 + 20, 0xFFAAAAAA);
         }
         if (error != null) {
-            graphics.textWithWordWrap(font, error, width / 2 - 150, height / 2 + 36, 300, 0xFF5555);
+            graphics.textWithWordWrap(font, error, width / 2 - 150, height / 2 + 36, 300, 0xFFFF5555);
         }
     }
 
