@@ -2,7 +2,8 @@ package fr.gueffier.craftfm.gui.widget;
 
 import fr.gueffier.craftfm.audio.TrackInfo;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.network.chat.Component;
 
@@ -31,30 +32,26 @@ public class TrackListWidget extends ObjectSelectionList<TrackListWidget.TrackEn
     public class TrackEntry extends ObjectSelectionList.Entry<TrackEntry> {
 
         private final TrackInfo track;
-        private long lastClickTime;
 
         public TrackEntry(TrackInfo track) {
             this.track = track;
         }
 
         @Override
-        public void render(GuiGraphics graphics, int index, int top, int left, int width,
-                           int height, int mouseX, int mouseY, boolean isHovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean isHovered, float a) {
             String title = track.displayTitle();
             String artist = track.artist();
-            graphics.drawString(Minecraft.getInstance().font, title, left + 4, top + 2, 0xFFFFFF);
+            graphics.text(Minecraft.getInstance().font, title, getContentX() + 4, getContentY() + 2, 0xFFFFFF);
             if (!artist.isBlank()) {
-                graphics.drawString(Minecraft.getInstance().font, artist, left + 4, top + 12, 0xAAAAAA);
+                graphics.text(Minecraft.getInstance().font, artist, getContentX() + 4, getContentY() + 12, 0xAAAAAA);
             }
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            long now = System.currentTimeMillis();
-            if (now - lastClickTime < 500 && onDoubleClick != null) {
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            if (doubleClick && onDoubleClick != null) {
                 onDoubleClick.accept(track);
             }
-            lastClickTime = now;
             TrackListWidget.this.setSelected(this);
             return true;
         }

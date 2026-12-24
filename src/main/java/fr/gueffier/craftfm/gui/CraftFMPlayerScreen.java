@@ -4,7 +4,7 @@ import fr.gueffier.craftfm.audio.AudioEngine;
 import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.gui.widget.PlaybackControlsWidget;
 import fr.gueffier.craftfm.audio.LoopPlayer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -30,15 +30,15 @@ public class CraftFMPlayerScreen extends Screen {
         int tabW = width / 3;
 
         addRenderableWidget(Button.builder(Component.translatable("screen.craftfm.local"),
-                b -> minecraft.setScreen(new LocalMusicBrowserScreen(this)))
+                b -> minecraft.gui.setScreen(new LocalMusicBrowserScreen(this)))
                 .bounds(0, 0, tabW, 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("screen.craftfm.spotify"),
-                b -> minecraft.setScreen(new SpotifyBrowserScreen(this)))
+                b -> minecraft.gui.setScreen(new SpotifyBrowserScreen(this)))
                 .bounds(tabW, 0, tabW, 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("screen.craftfm.radio"),
-                b -> minecraft.setScreen(new RadioBrowserScreen(this)))
+                b -> minecraft.gui.setScreen(new RadioBrowserScreen(this)))
                 .bounds(tabW * 2, 0, tabW, 20).build());
 
         // Close
@@ -54,10 +54,10 @@ public class CraftFMPlayerScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // Draws the blurred background: anything drawn before it would be hidden.
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 28, 0xFFFFFF);
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        graphics.centeredText(font, title, width / 2, 28, 0xFFFFFF);
     }
 
     @Override

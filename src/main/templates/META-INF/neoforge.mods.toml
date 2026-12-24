@@ -87,6 +87,6 @@ Listen to your own FM radio
 [[dependencies.${mod_id}]]
     modId="curios"
     type="required"
-    versionRange="[9.2.0,)"
+    versionRange="[17.0.0,)"
     ordering="AFTER"
     side="BOTH"

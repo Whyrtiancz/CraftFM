@@ -83,7 +83,7 @@ public final class LoopPlayer {
     /** Shows a message above the hotbar. */
     private static void showMessage(Component message) {
         Player player = Minecraft.getInstance().player;
-        if (player != null) player.displayClientMessage(message, true);
+        if (player != null) player.sendOverlayMessage(message);
     }
 
     public static void next() {

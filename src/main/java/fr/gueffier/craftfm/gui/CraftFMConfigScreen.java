@@ -2,7 +2,7 @@ package fr.gueffier.craftfm.gui;
 
 import fr.gueffier.craftfm.CraftFMConfig;
 import fr.gueffier.craftfm.source.local.LocalMusicLibrary;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -86,18 +86,18 @@ public class CraftFMConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // Draws the blurred background: anything drawn before it would be hidden.
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
-        graphics.drawString(font,
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        graphics.centeredText(font, title, width / 2, 12, 0xFFFFFF);
+        graphics.text(font,
                 Component.translatable("craftfm.configuration.craftfm.client.toml.localMusicFolder"),
                 width / 2 - 100, 38, 0xAAAAAA);
-        graphics.drawString(font,
+        graphics.text(font,
                 Component.translatable("craftfm.configuration.craftfm.client.toml.spotifyClientId"),
                 width / 2 - 100, 88, 0xAAAAAA);
     }

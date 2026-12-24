@@ -5,7 +5,7 @@ import fr.gueffier.craftfm.CraftFM;
 import fr.gueffier.craftfm.CraftFMConfig;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.minecraft.Util;
+import com.mojang.blaze3d.Blaze3D;
 import okhttp3.*;
 
 import java.io.IOException;
@@ -112,8 +112,7 @@ public class SpotifyAuthManager {
                         + "&code_challenge_method=S256"
                         + "&code_challenge=" + codeChallenge;
 
-                // Not java.awt.Desktop: Minecraft runs AWT headless, where Desktop is unsupported.
-                Util.getPlatform().openUri(URI.create(authUrl));
+                Blaze3D.openUri(URI.create(authUrl));
 
                 // Wait for code (90s timeout)
                 String code = codeFuture.get(90, TimeUnit.SECONDS);

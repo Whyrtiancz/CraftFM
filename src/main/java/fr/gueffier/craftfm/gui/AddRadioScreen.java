@@ -3,14 +3,15 @@ package fr.gueffier.craftfm.gui;
 import fr.gueffier.craftfm.audio.AudioEngine;
 import fr.gueffier.craftfm.source.radio.RadioStation;
 import fr.gueffier.craftfm.source.radio.RadioStationRegistry;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 
 /** Form to add a radio station, which is only added once it answered, unless the user insists. */
 public class AddRadioScreen extends Screen {
@@ -122,36 +123,36 @@ public class AddRadioScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        boolean enter = keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER;
+    public boolean keyPressed(KeyEvent event) {
+        boolean enter = event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER;
         if (enter && getFocused() instanceof EditBox) {
             submit();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // Draws the blurred background: anything drawn before it would be hidden.
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
-        graphics.drawString(font, nameField.getMessage(), nameField.getX(), nameField.getY() - 11, 0xFFFFFF);
-        graphics.drawString(font, urlField.getMessage(), urlField.getX(), urlField.getY() - 11, 0xFFFFFF);
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFF);
+        graphics.text(font, nameField.getMessage(), nameField.getX(), nameField.getY() - 11, 0xFFFFFF);
+        graphics.text(font, urlField.getMessage(), urlField.getX(), urlField.getY() - 11, 0xFFFFFF);
         drawWrapped(graphics, Component.translatable("craftfm.radio.url_hint"), height / 2 + 7, GREY);
         drawWrapped(graphics, status, height / 2 + 36, statusColor);
     }
 
-    private void drawWrapped(GuiGraphics graphics, Component text, int y, int color) {
+    private void drawWrapped(GuiGraphicsExtractor graphics, Component text, int y, int color) {
         for (FormattedCharSequence line : font.split(text, urlField.getWidth())) {
-            graphics.drawCenteredString(font, line, width / 2, y, color);
+            graphics.centeredText(font, line, width / 2, y, color);
             y += font.lineHeight + 1;
         }
     }
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     /** Leaving the form cancels the check: the station must not be added afterwards. */

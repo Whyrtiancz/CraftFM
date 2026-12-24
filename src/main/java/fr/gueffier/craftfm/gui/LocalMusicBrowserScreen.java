@@ -6,8 +6,8 @@ import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.gui.widget.TrackListWidget;
 import fr.gueffier.craftfm.source.local.LocalMusicLibrary;
 import fr.gueffier.craftfm.audio.LoopPlayer;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.Blaze3D;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -43,12 +43,12 @@ public class LocalMusicBrowserScreen extends Screen {
         refreshList();
 
         addRenderableWidget(net.minecraft.client.gui.components.Button
-                .builder(Component.translatable("craftfm.gui.back"), b -> minecraft.setScreen(parent))
+                .builder(Component.translatable("craftfm.gui.back"), b -> minecraft.gui.setScreen(parent))
                 .bounds(8, height - 24, 80, 20).build());
 
         addRenderableWidget(net.minecraft.client.gui.components.Button
                 .builder(Component.translatable("craftfm.local.open_folder"),
-                        b -> Util.getPlatform().openPath(LocalMusicLibrary.getInstance().getFolder()))
+                        b -> Blaze3D.openPath(LocalMusicLibrary.getInstance().getFolder()))
                 .bounds(width - 128, height - 24, 120, 20).build());
     }
 
@@ -65,17 +65,17 @@ public class LocalMusicBrowserScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // Draws the blurred background: anything drawn before it would be hidden.
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFF);
         if (shownTracks.isEmpty()) {
-            graphics.drawCenteredString(font, Component.translatable("craftfm.local.empty"),
+            graphics.centeredText(font, Component.translatable("craftfm.local.empty"),
                     width / 2, height / 2, 0xAAAAAA);
         }
         TrackInfo failed = AudioEngine.isInitialised() ? AudioEngine.getInstance().getFailedTrack() : null;
         if (failed != null && failed.sourceType() == AudioSourceType.LOCAL_FILE) {
-            graphics.drawCenteredString(font, Component.translatable("craftfm.local.error", failed.title()),
+            graphics.centeredText(font, Component.translatable("craftfm.local.error", failed.title()),
                     width / 2, height - 44, 0xFF5555);
         }
     }

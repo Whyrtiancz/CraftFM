@@ -38,10 +38,9 @@ public class AudioTickHandler {
         engine.tick();
     }
 
-    @SuppressWarnings("deprecation")
     static boolean isWalkmanEquipped(Player player) {
-        return CuriosApi.getCuriosHelper()
-                .findFirstCurio(player, ModItems.WALKMAN.get())
+        return CuriosApi.getCuriosInventory(player)
+                .flatMap(inv -> inv.findFirstCurio(ModItems.WALKMAN.get()))
                 .isPresent();
     }
 }

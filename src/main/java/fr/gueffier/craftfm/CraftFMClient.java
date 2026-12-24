@@ -10,7 +10,7 @@ import fr.gueffier.craftfm.source.radio.RadioStationRegistry;
 import fr.gueffier.craftfm.audio.LoopPlayer;
 import fr.gueffier.craftfm.audio.VolumeControl;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,33 +24,35 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import org.lwjgl.glfw.GLFW;
 
 @Mod(value = CraftFM.MODID, dist = Dist.CLIENT)
 public class CraftFMClient {
 
+    private static final KeyMapping.Category CATEGORY =
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath(CraftFM.MODID, "categories.craftfm"));
+
     // Key mappings — use InputConstants.Key for the conflict-context-aware constructor
     public static final KeyMapping KEY_OPEN_PLAYER = new KeyMapping(
             "key.craftfm.open_player", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_M), "key.categories.craftfm");
+            InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_M), CATEGORY);
     public static final KeyMapping KEY_PLAY_PAUSE = new KeyMapping(
             "key.craftfm.play_pause", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_PERIOD), "key.categories.craftfm");
+            InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_PERIOD), CATEGORY);
     public static final KeyMapping KEY_NEXT = new KeyMapping(
             "key.craftfm.next_track", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_RIGHT_BRACKET), "key.categories.craftfm");
+            InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_RBRACKET), CATEGORY);
     public static final KeyMapping KEY_PREV = new KeyMapping(
             "key.craftfm.prev_track", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_BRACKET), "key.categories.craftfm");
+            InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_LBRACKET), CATEGORY);
     public static final KeyMapping KEY_SWITCH_SOURCE = new KeyMapping(
             "key.craftfm.switch_source", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_N), "key.categories.craftfm");
+            InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_N), CATEGORY);
     public static final KeyMapping KEY_VOL_UP = new KeyMapping(
             "key.craftfm.volume_up", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_KP_ADD), "key.categories.craftfm");
+            InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_ADD), CATEGORY);
     public static final KeyMapping KEY_VOL_DOWN = new KeyMapping(
             "key.craftfm.volume_down", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_KP_SUBTRACT), "key.categories.craftfm");
+            InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_MINUS), CATEGORY);
 
     public CraftFMClient(ModContainer container, IEventBus modEventBus) {
         // Config screen: Mods → CraftFM → Config
@@ -86,7 +88,7 @@ public class CraftFMClient {
 
     private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(
-                ResourceLocation.fromNamespaceAndPath(CraftFM.MODID, "music_hud"),
+                Identifier.fromNamespaceAndPath(CraftFM.MODID, "music_hud"),
                 new MusicHudOverlay());
     }
 
@@ -100,10 +102,10 @@ public class CraftFMClient {
             VolumeControl.tick();
 
             var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player == null || mc.screen != null) return;
+            if (mc.player == null || mc.gui.screen() != null) return;
 
             if (KEY_OPEN_PLAYER.consumeClick()) {
-                mc.setScreen(new CraftFMPlayerScreen(null));
+                mc.gui.setScreen(new CraftFMPlayerScreen(null));
             }
 
             if (KEY_PLAY_PAUSE.consumeClick() && AudioEngine.isInitialised()) {

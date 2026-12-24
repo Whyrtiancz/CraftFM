@@ -9,8 +9,8 @@ import fr.gueffier.craftfm.audio.VolumeControl;
 import fr.gueffier.craftfm.registry.ModItems;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -21,7 +21,7 @@ import top.theillusivec4.curios.api.CuriosApi;
  * Registered via {@link net.neoforged.neoforge.client.event.RegisterGuiLayersEvent}.
  */
 @OnlyIn(Dist.CLIENT)
-public class MusicHudOverlay implements LayeredDraw.Layer {
+public class MusicHudOverlay implements GuiLayer {
 
     private static final int PADDING = 6;
     private static final int BAR_H = 3;
@@ -29,15 +29,15 @@ public class MusicHudOverlay implements LayeredDraw.Layer {
     private static final int WIDGET_H = 32;
 
     @Override
-    public void render(GuiGraphics graphics, DeltaTracker delta) {
+    public void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         if (!CraftFMConfig.HUD_ENABLED.get()) return;
         if (!CraftFMConfig.SHOW_IN_THIRD_PERSON.get() && !mc.options.getCameraType().isFirstPerson()) return;
 
         // Only show when Walkman is equipped
-        boolean equipped = CuriosApi.getCuriosHelper()
-                .findFirstCurio(mc.player, ModItems.WALKMAN.get())
+        boolean equipped = CuriosApi.getCuriosInventory(mc.player)
+                .flatMap(inv -> inv.findFirstCurio(ModItems.WALKMAN.get()))
                 .isPresent();
         if (!equipped) return;
 
@@ -67,10 +67,10 @@ public class MusicHudOverlay implements LayeredDraw.Layer {
         graphics.fill(x, y, x + WIDGET_W, y + WIDGET_H, 0xAA000000);
 
         // Label
-        graphics.drawString(mc.font, "♪ " + label, x + 4, y + 4, 0xFFFFFF, false);
+        graphics.text(mc.font, "♪ " + label, x + 4, y + 4, 0xFFFFFF, false);
 
         // Volume
-        graphics.drawString(mc.font, Component.translatable("craftfm.hud.volume", VolumeControl.getPercent()),
+        graphics.text(mc.font, Component.translatable("craftfm.hud.volume", VolumeControl.getPercent()),
                 x + 4, y + 16, 0xAAAAAA, false);
 
         // Progress bar
@@ -87,7 +87,7 @@ public class MusicHudOverlay implements LayeredDraw.Layer {
         // Time label
         if (dur > 0) {
             String time = formatTime(pos) + " / " + formatTime(dur);
-            graphics.drawString(mc.font, time, x + WIDGET_W - 4 - mc.font.width(time), y + 16, 0xAAAAAA, false);
+            graphics.text(mc.font, time, x + WIDGET_W - 4 - mc.font.width(time), y + 16, 0xAAAAAA, false);
         }
     }
 

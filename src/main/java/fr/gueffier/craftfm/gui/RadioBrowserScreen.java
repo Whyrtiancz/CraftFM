@@ -7,9 +7,10 @@ import fr.gueffier.craftfm.audio.PlaybackState;
 import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.source.radio.RadioStation;
 import fr.gueffier.craftfm.source.radio.RadioStationRegistry;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -33,16 +34,16 @@ public class RadioBrowserScreen extends Screen {
         stationList = new StationList();
         addRenderableWidget(stationList);
 
-        addRenderableWidget(Button.builder(Component.translatable("craftfm.gui.back"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.translatable("craftfm.gui.back"), b -> minecraft.gui.setScreen(parent))
                 .bounds(8, height - 24, 80, 20).build());
 
-        addRenderableWidget(Button.builder(Component.translatable("craftfm.radio.add_station"), b -> minecraft.setScreen(new AddRadioScreen(this)))
+        addRenderableWidget(Button.builder(Component.translatable("craftfm.radio.add_station"), b -> minecraft.gui.setScreen(new AddRadioScreen(this)))
                 .bounds(width - 108, height - 24, 100, 20).build());
     }
 
     private void removeStation(RadioStation station) {
         if (!RadioStationRegistry.getInstance().removeStation(station)) return;
-        double scroll = stationList.getScrollAmount();
+        double scroll = stationList.scrollAmount();
         rebuildWidgets();
         stationList.setScrollAmount(scroll);
     }
@@ -52,24 +53,24 @@ public class RadioBrowserScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // Draws the blurred background: anything drawn before it would be hidden.
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFF);
         if (AudioEngine.isInitialised()) renderStatus(graphics, AudioEngine.getInstance());
     }
 
     /** Shows the station being played, which may not be the one clicked if that one is off air. */
-    private void renderStatus(GuiGraphics graphics, AudioEngine engine) {
+    private void renderStatus(GuiGraphicsExtractor graphics, AudioEngine engine) {
         TrackInfo current = engine.getCurrentTrack();
         TrackInfo failed = engine.getFailedTrack();
         if (current != null && current.sourceType() == AudioSourceType.RADIO_STREAM) {
             boolean connecting = engine.getState() == PlaybackState.BUFFERING;
-            graphics.drawCenteredString(font, Component.translatable(
+            graphics.centeredText(font, Component.translatable(
                             connecting ? "craftfm.radio.connecting" : "craftfm.radio.playing", current.title()),
                     width / 2, 19, connecting ? 0xFFFF55 : 0x55FF55);
         } else if (failed != null && failed.sourceType() == AudioSourceType.RADIO_STREAM) {
-            graphics.drawCenteredString(font, Component.translatable("craftfm.radio.error"),
+            graphics.centeredText(font, Component.translatable("craftfm.radio.error"),
                     width / 2, 19, 0xFF5555);
         }
     }
@@ -99,27 +100,26 @@ public class RadioBrowserScreen extends Screen {
             }
 
             private boolean isOverRemove(double mx) {
-                int right = StationList.this.getRowLeft() + StationList.this.getRowWidth();
+                int right = getContentX() + getContentWidth();
                 return removable && mx >= right - REMOVE_WIDTH && mx < right;
             }
 
             @Override
-            public void render(GuiGraphics g, int index, int top, int left, int w, int h,
-                               int mx, int my, boolean hovered, float partial) {
-                String name = minecraft.font.plainSubstrByWidth(station.name(), w - 8 - REMOVE_WIDTH);
-                g.drawString(minecraft.font, name, left + 4, top + 2, 0xFFFFFF);
-                g.drawString(minecraft.font, station.genre(), left + 4, top + 11, 0x888888);
+            public void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float a) {
+                String name = minecraft.font.plainSubstrByWidth(station.name(), getContentWidth() - 8 - REMOVE_WIDTH);
+                g.text(minecraft.font, name, getContentX() + 4, getContentY() + 2, 0xFFFFFF);
+                g.text(minecraft.font, station.genre(), getContentX() + 4, getContentY() + 11, 0x888888);
                 if (removable) {
-                    boolean overRemove = hovered && isOverRemove(mx);
-                    g.drawCenteredString(minecraft.font, "✕", left + w - REMOVE_WIDTH / 2, top + 4,
+                    boolean overRemove = hovered && isOverRemove(mouseX);
+                    g.centeredText(minecraft.font, "✕", getContentX() + getContentWidth() - REMOVE_WIDTH / 2, getContentY() + 4,
                             overRemove ? 0xFF5555 : 0xAAAAAA);
-                    if (overRemove) setTooltipForNextRenderPass(Component.translatable("craftfm.radio.remove"));
+                    if (overRemove) g.setTooltipForNextFrame(Component.translatable("craftfm.radio.remove"), mouseX, mouseY);
                 }
             }
 
             @Override
-            public boolean mouseClicked(double mx, double my, int button) {
-                if (isOverRemove(mx)) {
+            public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+                if (isOverRemove(event.x())) {
                     removeStation(station);
                     return true;
                 }

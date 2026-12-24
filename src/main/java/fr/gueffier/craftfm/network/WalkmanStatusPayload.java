@@ -3,7 +3,7 @@ package fr.gueffier.craftfm.network;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.UUID;
 
@@ -14,7 +14,7 @@ import java.util.UUID;
 public record WalkmanStatusPayload(UUID playerUuid, boolean isPlaying) implements CustomPacketPayload {
 
     public static final Type<WalkmanStatusPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath("craftfm", "walkman_status"));
+            new Type<>(Identifier.fromNamespaceAndPath("craftfm", "walkman_status"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WalkmanStatusPayload> STREAM_CODEC =
             StreamCodec.of(

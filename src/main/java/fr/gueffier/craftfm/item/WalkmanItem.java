@@ -4,17 +4,17 @@ import fr.gueffier.craftfm.CraftFM;
 import fr.gueffier.craftfm.audio.AudioEngine;
 import fr.gueffier.craftfm.audio.PlaybackState;
 import fr.gueffier.craftfm.audio.TrackInfo;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+
+import java.util.function.Consumer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
-
-import java.util.List;
 
 public class WalkmanItem extends Item implements ICurioItem {
 
@@ -62,20 +62,20 @@ public class WalkmanItem extends Item implements ICurioItem {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         if (AudioEngine.isInitialised()) {
             TrackInfo track = AudioEngine.getInstance().getCurrentTrack();
             PlaybackState state = AudioEngine.getInstance().getState();
 
             if (track != null && state == PlaybackState.PLAYING) {
-                tooltip.add(Component.translatable("craftfm.walkman.tooltip.playing", track.toShortString()));
+                tooltip.accept(Component.translatable("craftfm.walkman.tooltip.playing", track.toShortString()));
             } else if (track != null && state == PlaybackState.PAUSED) {
-                tooltip.add(Component.translatable("craftfm.walkman.tooltip.paused", track.toShortString()));
+                tooltip.accept(Component.translatable("craftfm.walkman.tooltip.paused", track.toShortString()));
             } else {
-                tooltip.add(Component.translatable("craftfm.walkman.tooltip.equip"));
+                tooltip.accept(Component.translatable("craftfm.walkman.tooltip.equip"));
             }
         } else {
-            tooltip.add(Component.translatable("craftfm.walkman.tooltip.equip"));
+            tooltip.accept(Component.translatable("craftfm.walkman.tooltip.equip"));
         }
     }
 }

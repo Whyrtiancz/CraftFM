@@ -6,7 +6,7 @@ import fr.gueffier.craftfm.gui.widget.TrackListWidget;
 import fr.gueffier.craftfm.source.spotify.SpotifyAuthManager;
 import fr.gueffier.craftfm.source.spotify.SpotifyLibrary;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -28,7 +28,7 @@ public class SpotifyBrowserScreen extends Screen {
 
     @Override
     protected void init() {
-        addRenderableWidget(Button.builder(Component.translatable("craftfm.gui.back"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.translatable("craftfm.gui.back"), b -> minecraft.gui.setScreen(parent))
                 .bounds(8, height - 24, 80, 20).build());
 
         if (!SpotifyAuthManager.getInstance().isAuthenticated()) {
@@ -49,7 +49,7 @@ public class SpotifyBrowserScreen extends Screen {
             if (result != SpotifyAuthManager.AuthResult.SUCCESS) {
                 error = Component.translatable(result.translationKey());
             }
-            if (Minecraft.getInstance().screen == this) {
+            if (Minecraft.getInstance().gui.screen() == this) {
                 clearWidgets();
                 init();
             }
@@ -88,22 +88,22 @@ public class SpotifyBrowserScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // Draws the blurred background: anything drawn before it would be hidden.
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFF);
         if (connecting) {
-            graphics.drawCenteredString(font,
+            graphics.centeredText(font,
                     Component.translatable("craftfm.spotify.connecting"),
                     width / 2, height / 2 - 20, 0xFFFF55);
         }
         if (!SpotifyAuthManager.getInstance().isAuthenticated() && !connecting) {
-            graphics.drawCenteredString(font,
+            graphics.centeredText(font,
                     Component.translatable("craftfm.spotify.disclaimer"),
                     width / 2, height / 2 + 20, 0xAAAAAA);
         }
         if (error != null) {
-            graphics.drawWordWrap(font, error, width / 2 - 150, height / 2 + 36, 300, 0xFF5555);
+            graphics.textWithWordWrap(font, error, width / 2 - 150, height / 2 + 36, 300, 0xFF5555);
         }
     }
 

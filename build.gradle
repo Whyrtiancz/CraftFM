@@ -36,15 +36,10 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
 
     runs {
         client {
@@ -95,9 +90,9 @@ configurations.all {
 }
 
 dependencies {
-    // CuriosAPI (9.2.x+ covers NeoForge 1.21.1)
-    compileOnly "top.theillusivec4.curios:curios-neoforge:9.4.0+1.21.1:api"
-    localRuntime "top.theillusivec4.curios:curios-neoforge:9.4.0+1.21.1"
+    // CuriosAPI (17.0.x+ covers NeoForge 1.26.3)
+    compileOnly "top.theillusivec4.curios:curios-neoforge:17.0.2+26.3:api"
+    localRuntime "top.theillusivec4.curios:curios-neoforge:17.0.2+26.3"
 
     // LavaPlayer (MP3, OGG, WAV, M4A, HTTP streams)
     shadow("dev.arbjerg:lavaplayer:2.2.2") {
@@ -177,15 +172,6 @@ def devLibsJar = tasks.register('devLibsJar', com.github.jengelman.gradle.plugin
     exclude runtimeProvidedPaths
     mergeServiceFiles()
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-}
-
-dependencies {
-    additionalRuntimeClasspath files(devLibsJar)
-}
-
-// The classpath file only records the jar's path: make sure the jar itself gets built.
-tasks.matching { it.name ==~ /write.*LegacyClasspath/ }.configureEach {
-    dependsOn devLibsJar
 }
 
 // Regular jar gets 'dev' classifier; shadow jar (no classifier) is the distributable

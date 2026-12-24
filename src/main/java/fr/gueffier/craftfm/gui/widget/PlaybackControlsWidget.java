@@ -4,7 +4,8 @@ import fr.gueffier.craftfm.audio.AudioEngine;
 import fr.gueffier.craftfm.audio.PlaybackState;
 import fr.gueffier.craftfm.audio.TrackInfo;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -61,7 +62,7 @@ public class PlaybackControlsWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // Background bar
         graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0xCC000000);
 
@@ -69,7 +70,7 @@ public class PlaybackControlsWidget extends AbstractWidget {
         if (AudioEngine.isInitialised()) {
             TrackInfo track = AudioEngine.getInstance().getCurrentTrack();
             if (track != null) {
-                graphics.drawString(Minecraft.getInstance().font,
+                graphics.text(Minecraft.getInstance().font,
                         track.toShortString(), getX() + 8, getY() + 6, 0xFFFFFF);
             }
 
@@ -87,9 +88,9 @@ public class PlaybackControlsWidget extends AbstractWidget {
         }
 
         // Render child buttons
-        btnPrev.render(graphics, mouseX, mouseY, partialTick);
-        btnPlayPause.render(graphics, mouseX, mouseY, partialTick);
-        btnNext.render(graphics, mouseX, mouseY, partialTick);
+        btnPrev.extractRenderState(graphics, mouseX, mouseY, a);
+        btnPlayPause.extractRenderState(graphics, mouseX, mouseY, a);
+        btnNext.extractRenderState(graphics, mouseX, mouseY, a);
 
         // Update play/pause label
         if (AudioEngine.isInitialised()) {
@@ -100,10 +101,10 @@ public class PlaybackControlsWidget extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return btnPrev.mouseClicked(mouseX, mouseY, button)
-                || btnPlayPause.mouseClicked(mouseX, mouseY, button)
-                || btnNext.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        return btnPrev.mouseClicked(event, doubleClick)
+                || btnPlayPause.mouseClicked(event, doubleClick)
+                || btnNext.mouseClicked(event, doubleClick);
     }
 
     @Override
