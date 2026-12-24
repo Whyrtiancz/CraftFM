@@ -54,9 +54,9 @@ public class CraftFMPlayerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         // Draws the blurred background: anything drawn before it would be hidden.
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, 28, 0xFFFFFF);
     }
 

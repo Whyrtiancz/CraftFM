@@ -90,9 +90,9 @@ public class CraftFMConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         // Draws the blurred background: anything drawn before it would be hidden.
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, 12, 0xFFFFFF);
         graphics.text(font,
                 Component.translatable("craftfm.configuration.craftfm.client.toml.localMusicFolder"),

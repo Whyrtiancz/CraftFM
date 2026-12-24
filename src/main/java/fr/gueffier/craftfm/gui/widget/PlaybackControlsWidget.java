@@ -62,7 +62,7 @@ public class PlaybackControlsWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         // Background bar
         graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0xCC000000);
 
@@ -88,9 +88,9 @@ public class PlaybackControlsWidget extends AbstractWidget {
         }
 
         // Render child buttons
-        btnPrev.extractRenderState(graphics, mouseX, mouseY, a);
-        btnPlayPause.extractRenderState(graphics, mouseX, mouseY, a);
-        btnNext.extractRenderState(graphics, mouseX, mouseY, a);
+        btnPrev.extractRenderState(graphics);
+        btnPlayPause.extractRenderState(graphics);
+        btnNext.extractRenderState(graphics);
 
         // Update play/pause label
         if (AudioEngine.isInitialised()) {

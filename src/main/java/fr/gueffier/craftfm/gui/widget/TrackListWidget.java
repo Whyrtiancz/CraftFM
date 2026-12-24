@@ -38,7 +38,7 @@ public class TrackListWidget extends ObjectSelectionList<TrackListWidget.TrackEn
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean isHovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean isHovered) {
             String title = track.displayTitle();
             String artist = track.artist();
             graphics.text(Minecraft.getInstance().font, title, getContentX() + 4, getContentY() + 2, 0xFFFFFF);

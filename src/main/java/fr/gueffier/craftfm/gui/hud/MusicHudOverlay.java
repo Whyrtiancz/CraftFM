@@ -7,10 +7,9 @@ import fr.gueffier.craftfm.audio.PlaybackState;
 import fr.gueffier.craftfm.audio.TrackInfo;
 import fr.gueffier.craftfm.audio.VolumeControl;
 import fr.gueffier.craftfm.registry.ModItems;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 import net.minecraft.network.chat.Component;
 import top.theillusivec4.curios.api.CuriosApi;
 
@@ -18,7 +17,7 @@ import top.theillusivec4.curios.api.CuriosApi;
  * Heads-up display overlay showing the current track while the Walkman is equipped.
  * Registered via {@link net.neoforged.neoforge.client.event.RegisterGuiLayersEvent}.
  */
-public class MusicHudOverlay implements GuiLayer {
+public class MusicHudOverlay implements HudLayer {
 
     private static final int PADDING = 6;
     private static final int BAR_H = 3;
@@ -26,7 +25,7 @@ public class MusicHudOverlay implements GuiLayer {
     private static final int WIDGET_H = 32;
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    public void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         if (!CraftFMConfig.HUD_ENABLED.get()) return;

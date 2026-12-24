@@ -19,7 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -61,7 +61,7 @@ public class CraftFMClient {
 
         modEventBus.addListener(this::onClientSetup);
         modEventBus.addListener(this::onRegisterKeyMappings);
-        modEventBus.addListener(this::onRegisterGuiLayers);
+        modEventBus.addListener(this::onRegisterHudLayers);
         modEventBus.addListener(this::onSoundEngineLoad);
     }
 
@@ -86,7 +86,7 @@ public class CraftFMClient {
         event.register(KEY_VOL_DOWN);
     }
 
-    private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+    private void onRegisterHudLayers(RegisterHudLayersEvent event) {
         event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(CraftFM.MODID, "music_hud"),
                 new MusicHudOverlay());
