@@ -129,9 +129,9 @@ test {
 def runtimeProvidedPaths = [
         'org/apache/logging/**',           // log4j
         'org/slf4j/**',                    // SLF4J
-        'org/apache/commons/**',           // commons-io, commons-codec, ...
-        // 'org/apache/http/**' intentionally NOT excluded: MC 1.26.x dropped Apache HttpClient,
-        // so LavaPlayer must bundle it. MC 1.21.x provided it; keep this comment if backporting.
+        // 'org/apache/commons/**' NOT excluded: MC 1.26.x dropped all Apache commons libraries.
+        // 'org/apache/http/**' NOT excluded: MC 1.26.x dropped Apache HttpClient.
+        // Both must be bundled; they were provided by MC 1.21.x — keep this note if backporting.
         'com/google/gson/**',
         'com/google/common/**',            // Guava
         'com/google/thirdparty/**',        // Guava
